@@ -1083,10 +1083,37 @@ img.bd-avatar-img {
 
 /* ── Settings: profile photo section ── */
 .bd-profile-photo-panel {
-  padding: 1rem;
+  padding: 1.25rem;
   border: 1px solid var(--bd-border);
+  border-left: 3px solid var(--bd-primary);
   border-radius: 0.75rem;
-  background-color: var(--bd-bg-alt);
+  background: linear-gradient(135deg, var(--bd-bg-alt), var(--bd-white));
+}
+.bd-profile-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.bd-profile-name {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--bd-text);
+}
+.bd-profile-role {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+html.dark .bd-profile-photo-panel {
+  background: linear-gradient(135deg, #1E293B, #0F172A);
 }
 .bd-avatar-preview {
   width: 88px;

@@ -8,6 +8,7 @@ import { AuditLog } from '@/types/database';
 import { format } from 'date-fns';
 import { Bell, Shield, ShieldCheck, ScrollText, User, Camera, Trash2 } from '@/lib/icons';
 import { fileToAvatarDataUrl } from '@/lib/avatar';
+import { roleBadges } from '@/components/layout/navItems';
 import { toast } from 'sonner';
 
 export default function Settings() {
@@ -143,9 +144,11 @@ export default function Settings() {
                   <User className="fs-2 text-secondary" />
                 )}
               </div>
-              <div className="d-flex flex-column gap-1 min-w-0">
-                <p className="fw-semibold text-main mb-0">{profile?.full_name || user?.email}</p>
-                <p className="text-muted bd-fs-sm mb-0">{role || 'No role'}</p>
+              <div className="bd-profile-identity">
+                <p className="bd-profile-name">{profile?.full_name || user?.email}</p>
+                <span className={`bd-profile-role ${role && roleBadges[role] ? roleBadges[role].className : 'bg-secondary-subtle text-secondary'}`}>
+                  {role && roleBadges[role] ? roleBadges[role].label : 'No role'}
+                </span>
                 <input
                   ref={fileInputRef}
                   type="file"
