@@ -1119,6 +1119,18 @@ img.bd-avatar-img {
   border-radius: 100% !important;
 }
 
+/* ── Sidebar follows the global dark theme ── */
+html.dark .bd-app-sidebar {
+  background-color: #1E293B !important;
+  border-color: #334155 !important;
+  color: #E2E8F0;
+}
+html.dark .bd-app-sidebar .text-slate-900 { color: #F1F5F9; }
+html.dark .bd-app-sidebar .text-slate-600 { color: #CBD5E1; }
+html.dark .bd-app-sidebar .text-slate-500 { color: #94A3B8; }
+html.dark .bd-app-sidebar .border-slate-200 { border-color: #334155 !important; }
+html.dark .bd-app-sidebar .hover\:bg-slate-100:hover { background-color: #334155; }
+
 /* ── Collapsed sidebar: slim navigation scrollbar ── */
 .bd-collapsed-nav { scrollbar-width: thin; scrollbar-color: var(--bd-border) transparent; }
 .bd-collapsed-nav::-webkit-scrollbar { width: 4px; }

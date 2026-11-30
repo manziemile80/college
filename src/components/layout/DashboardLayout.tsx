@@ -103,7 +103,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       </header>
 
       {/* Desktop sidebar */}
-      <aside className={cn('hidden lg:flex fixed top-16 left-0 bottom-0 flex-col bg-white border-r border-slate-200 dark:bg-slate-800 dark:border-slate-700 transition-all', sidebarCollapsed ? 'w-14' : 'w-64')}>
+      <aside className={cn('bd-app-sidebar hidden lg:flex fixed top-16 left-0 bottom-0 flex-col bg-white border-r border-slate-200 dark:bg-slate-800 dark:border-slate-700 transition-all', sidebarCollapsed ? 'w-14' : 'w-64')}>
         <SidebarNav collapsed={sidebarCollapsed} onCollapseToggle={toggleCollapsed} />
       </aside>
 
@@ -111,10 +111,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-40">
           <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute left-0 top-0 bottom-0 w-72 max-w-[85vw] bg-white border-r border-slate-200 dark:bg-slate-800 dark:border-slate-700 flex flex-col">
+          <aside className="bd-app-sidebar absolute left-0 top-0 bottom-0 w-72 max-w-[85vw] bg-white border-r border-slate-200 dark:bg-slate-800 dark:border-slate-700 flex flex-col">
             <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700">
               <h5 className="font-bold text-slate-900 dark:text-slate-100">College De Rebero</h5>
-              <button type="button" className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 text-slate-500" onClick={() => setMobileOpen(false)} aria-label="Close">
+              <button type="button" className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 text-slate-500 dark:border-slate-600 dark:hover:bg-slate-700" onClick={() => setMobileOpen(false)} aria-label="Close">
                 <X className="w-4 h-4" />
               </button>
             </div>
