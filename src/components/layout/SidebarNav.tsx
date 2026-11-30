@@ -151,6 +151,10 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
           <UserCog className="w-5 h-5 shrink-0" />
           <span className="flex-1 truncate">Profile &amp; account</span>
         </Link>
+        <div className="px-3 py-1">
+          <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">{profile?.full_name || 'User'}</p>
+          <p className="text-xs text-slate-500 truncate">{role || 'No role'}</p>
+        </div>
         <button type="button" className="bd-signout-btn w-full justify-start text-slate-600 dark:text-slate-300" onClick={() => { signOut(); onLinkSelect?.(); }}>
           <LogOut className="w-5 h-5 shrink-0 text-red-600" />
           <span>Sign out</span>

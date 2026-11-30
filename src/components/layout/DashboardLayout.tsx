@@ -3,7 +3,7 @@ import { Navigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import schoolLogo from '@/assets/college-rebero-logo.png';
-import { Loader2, Menu, UserCog, LogOut, X } from '@/lib/icons';
+import { Loader2, Menu, X } from '@/lib/icons';
 import { navItems } from './navItems';
 import { SidebarNav } from './SidebarNav';
 import { Footer } from './Footer';
@@ -14,7 +14,7 @@ interface DashboardLayoutProps {
 }
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
-  const { user, loading, role, profile, signOut } = useAuth();
+  const { user, loading, role } = useAuth();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggleCollapsed = () => setSidebarCollapsed((v) => !v);
@@ -46,8 +46,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       </div>
     );
   }
-
-  const initials = profile?.full_name?.charAt(0)?.toUpperCase() || 'U';
 
   return (
     <div className={cn('min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100', sidebarCollapsed && 'sidebar-collapsed')}>
@@ -82,28 +80,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
         <NotificationsMenu />
 
-        <div className="relative group">
-          <button type="button" className="inline-flex items-center justify-center px-2 py-1 text-sm font-semibold text-slate-700 dark:text-slate-200" aria-label="User menu">
-            {initials}
-          </button>
-          <div className="bd-user-menu absolute right-0 top-full mt-2 hidden group-hover:block w-56 bg-white shadow-lg border border-slate-200 py-2 dark:bg-slate-800 dark:border-slate-700 z-40">
-            <div className="px-3 py-2">
-              <span className="block font-semibold text-sm text-slate-900 dark:text-slate-100">{profile?.full_name || 'User'}</span>
-              <small className="text-slate-500">{role}</small>
-            </div>
-            <hr className="my-1 border-slate-200 dark:border-slate-700" />
-            <Link to="/settings" className="flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">
-              <UserCog className="w-4 h-4" /> Profile &amp; account
-            </Link>
-            <Link to="/settings" className="flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">
-              <UserCog className="w-4 h-4" /> Settings
-            </Link>
-            <hr className="my-1 border-slate-200 dark:border-slate-700" />
-            <button type="button" className="bd-signout-btn w-full justify-start text-red-600" onClick={signOut}>
-              <LogOut className="w-4 h-4 shrink-0" /> Sign out
-            </button>
-          </div>
-        </div>
       </header>
 
       {/* Desktop sidebar */}
