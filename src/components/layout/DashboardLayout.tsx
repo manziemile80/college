@@ -1,10 +1,9 @@
 ﻿import { ReactNode, useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
 import schoolLogo from '@/assets/college-rebero-logo.png';
-import { Loader2, Menu, Sun, Moon, X } from '@/lib/icons';
+import { Loader2, Menu, X } from '@/lib/icons';
 import { navItems, roleBadges } from './navItems';
 import { SidebarNav } from './SidebarNav';
 import { Footer } from './Footer';
@@ -16,7 +15,6 @@ interface DashboardLayoutProps {
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   const { user, loading, role, profile } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggleCollapsed = () => setSidebarCollapsed((v) => !v);
@@ -89,16 +87,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             <span className="text-xs text-slate-500 truncate max-w-[150px]">{role ? roleBadges[role]?.label : ''}</span>
           </div>
         </div>
-
-        <button
-          type="button"
-          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"
-          onClick={toggleTheme}
-          aria-label="Toggle theme"
-          title="Toggle theme"
-        >
-          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-        </button>
 
       </header>
 

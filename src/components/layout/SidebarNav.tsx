@@ -1,8 +1,9 @@
 ﻿import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
 import schoolLogo from '@/assets/college-rebero-logo.png';
-import { UserCog, LogOut, ChevronLeft, ChevronRight } from '@/lib/icons';
+import { UserCog, LogOut, Sun, Moon, ChevronLeft, ChevronRight } from '@/lib/icons';
 import { navItems, NavItem } from './navItems';
 import { hasAnyPermission } from '@/lib/permissions';
 
@@ -40,6 +41,7 @@ function NavEntry({ item, className, onClick, ariaLabel, title, children }: {
 
 export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }: SidebarNavProps) {
   const { role, permissions, signOut } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
 
   // Navigation is permission-driven; role lists remain only as a fallback.
@@ -73,6 +75,9 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
           })}
         </nav>
         <div className="flex flex-col items-center gap-1 border-t border-slate-200 dark:border-slate-700 pt-2 px-2 py-3">
+          <button type="button" className="inline-flex items-center justify-center w-10 h-10 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700" onClick={toggleTheme} aria-label="Toggle theme" title="Toggle theme">
+            {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          </button>
           <button type="button" className="inline-flex items-center justify-center w-10 h-10 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700" onClick={() => onCollapseToggle?.()} aria-label="Expand sidebar" title="Expand sidebar">
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -133,6 +138,10 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
         <button type="button" className="bd-signout-btn w-full justify-start text-slate-600 dark:text-slate-300" onClick={() => { signOut(); onLinkSelect?.(); }}>
           <LogOut className="w-5 h-5 shrink-0 text-red-600" />
           <span>Sign out</span>
+        </button>
+        <button type="button" className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700" onClick={toggleTheme} aria-label="Toggle theme" title="Toggle theme">
+          {theme === 'dark' ? <Sun className="w-5 h-5 shrink-0" /> : <Moon className="w-5 h-5 shrink-0" />}
+          <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
         </button>
         <button type="button" className="mx-auto inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700" onClick={() => onCollapseToggle?.()} aria-label="Collapse sidebar" title="Collapse sidebar">
           <ChevronLeft className="w-5 h-5" />
