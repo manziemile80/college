@@ -5,7 +5,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
 import schoolLogo from '@/assets/college-rebero-logo.png';
 import { Loader2, Menu, Sun, Moon, X } from '@/lib/icons';
-import { navItems } from './navItems';
+import { navItems, roleBadges } from './navItems';
 import { SidebarNav } from './SidebarNav';
 import { Footer } from './Footer';
 import { NotificationsMenu } from './NotificationsMenu';
@@ -84,7 +84,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
         <div className="hidden sm:flex flex-col leading-tight mr-1">
           <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[150px]">{profile?.full_name || 'User'}</span>
-          <span className="text-xs text-slate-500 truncate max-w-[150px]">{role}</span>
+          <span className="text-xs text-slate-500 truncate max-w-[150px]">{role ? roleBadges[role]?.label : ''}</span>
         </div>
 
         <button

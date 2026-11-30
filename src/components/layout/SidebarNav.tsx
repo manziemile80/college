@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import schoolLogo from '@/assets/college-rebero-logo.png';
 import { UserCog, LogOut, ChevronLeft, ChevronRight } from '@/lib/icons';
-import { navItems, roleBadges, NavItem } from './navItems';
+import { navItems, NavItem } from './navItems';
 import { hasAnyPermission } from '@/lib/permissions';
 
 interface SidebarNavProps {
@@ -39,7 +39,7 @@ function NavEntry({ item, className, onClick, ariaLabel, title, children }: {
 }
 
 export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }: SidebarNavProps) {
-  const { role, roles, permissions, profile, signOut } = useAuth();
+  const { role, permissions, profile, signOut } = useAuth();
   const location = useLocation();
 
   // Navigation is permission-driven; role lists remain only as a fallback.
@@ -47,9 +47,6 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
     hasAnyPermission(permissions, Array.isArray(item.permission) ? item.permission : [item.permission])
     || (!permissions.length && !!role && item.roles.includes(role)),
   );
-  const badge = role ? roleBadges[role] : null;
-  const badges = roles.map((r) => roleBadges[r]).filter(Boolean).slice(0, 2);
-
   /* ── Collapsed (icon-only) sidebar ── */
   if (collapsed) {
     return (
@@ -103,12 +100,6 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
         <span className="inline-flex items-center justify-center text-sm font-semibold text-slate-600 dark:text-slate-300">
           {profile?.full_name?.charAt(0)?.toUpperCase() || 'U'}
         </span>
-        <div className="min-w-0 flex-1 flex flex-col gap-0.5">
-          <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">{profile?.full_name || 'User'}</p>
-          {(badges.length ? badges : badge ? [badge] : []).map((b, i) => (
-            <span key={i} className={cn('self-start text-xs font-semibold px-2 py-0.5 rounded-full mb-1', b.className)}>{b.label}</span>
-          ))}
-        </div>
       </div>
 
       {/* Navigation groups */}
