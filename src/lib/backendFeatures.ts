@@ -1,0 +1,11 @@
+/**
+ * Optional backend features that require database migrations / edge functions.
+ *
+ * The production Supabase project has not had the notifications migration or
+ * the admin edge function deployed yet. Calling those endpoints produces 404 /
+ * CORS errors on every page load, so they are disabled here until the backend
+ * is ready. Set VITE_NOTIFICATIONS_ENABLED=true in the deployment environment
+ * after applying `supabase/migrations/20261125010000_in_app_notifications.sql`
+ * (and the later RBAC migration) to turn notifications back on.
+ */
+export const NOTIFICATIONS_ENABLED = import.meta.env.VITE_NOTIFICATIONS_ENABLED === 'true';

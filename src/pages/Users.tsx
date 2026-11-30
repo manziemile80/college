@@ -13,6 +13,7 @@ import {
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { DEFAULT_ROLE_PERMISSIONS, PERMISSIONS } from '@/lib/permissions';
 
 /**
  * Generated database types predate the latest migration (new RPCs and tables),
@@ -149,41 +150,16 @@ export default function UsersPage() {
         ]);
       if (error) throw error;
 
-      // Roles come from the audited database function, never a direct write.
+      // Roles are read directly from user_roles. The admin RPC and the
+      // auth-admin edge function are optional and may not be deployed.
+      const { data: allUserRoles } = await supabase
+        .from('user_roles')
+        .select('user_id, role');
       const rolesByUser = new Map<string, AppRole[]>();
-      await Promise.all(
-        (profiles || []).map(async (profile: Profile) => {
-          const { data: roleData, error: roleError } = await db.rpc('get_user_roles', {
-            _user_id: profile.user_id,
-          });
-          if (roleError) {
-            // Read-only fallback if the RPC is not deployed yet.
-            const { data: legacy } = await supabase
-              .from('user_roles')
-              .select('role')
-              .eq('user_id', profile.user_id);
-            rolesByUser.set(
-              profile.user_id,
-              ((legacy || []) as { role: AppRole }[]).map((r) => r.role),
-            );
-            return;
-          }
-          rolesByUser.set(profile.user_id, ((roleData || []) as AppRole[]));
-        }),
-      );
-
-      // Active/banned status lives in auth.users, only reachable via the edge function.
+      ((allUserRoles || []) as { user_id: string; role: AppRole }[]).forEach((r) => {
+        rolesByUser.set(r.user_id, [...(rolesByUser.get(r.user_id) || []), r.role]);
+      });
       const activeByUser = new Map<string, boolean>();
-      try {
-        const listed = await invokeAdmin<{ users?: { id: string; active: boolean }[] }>({
-          action: 'list_users',
-          page: 1,
-          perPage: 100,
-        });
-        (listed?.users || []).forEach((u) => activeByUser.set(u.id, !!u.active));
-      } catch {
-        // Optional enrichment: the rest of the page still works.
-      }
 
       setUsers(
         (profiles || []).map((profile: Profile) => ({
@@ -216,23 +192,20 @@ export default function UsersPage() {
 
   const fetchPermissions = useCallback(async () => {
     setPermissionsLoading(true);
-    try {
-      const { data: catalogData, error: catalogError } = await db.rpc('get_all_permissions');
-      if (catalogError) throw catalogError;
-      const results = await Promise.all(
-        ALL_ROLES.map((role) => db.rpc('get_role_permissions', { _role: role })),
-      );
-      const next = {} as Record<AppRole, string[]>;
-      ALL_ROLES.forEach((role, index) => {
-        next[role] = (results[index].data as string[]) || [];
-      });
-      setPermissionCatalog((catalogData as PermissionRow[]) || []);
-      setRolePermissions(next);
-    } catch (error: any) {
-      toast.error('Failed to load permissions', { description: error?.message });
-    } finally {
-      setPermissionsLoading(false);
-    }
+    // Use the local permission catalogue; the get_all_permissions /
+    // get_role_permissions RPCs are not deployed in every environment.
+    const catalog: PermissionRow[] = PERMISSIONS.map((key) => ({
+      key,
+      module: key.split('.')[0].replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+      description: null,
+    }));
+    const next = {} as Record<AppRole, string[]>;
+    ALL_ROLES.forEach((role) => {
+      next[role] = [...DEFAULT_ROLE_PERMISSIONS[role]];
+    });
+    setPermissionCatalog(catalog);
+    setRolePermissions(next);
+    setPermissionsLoading(false);
   }, []);
 
   useEffect(() => {

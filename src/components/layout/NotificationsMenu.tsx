@@ -4,6 +4,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Bell, Check } from '@/lib/icons';
+import { NOTIFICATIONS_ENABLED } from '@/lib/backendFeatures';
 
 interface AppNotification {
   id: string;
@@ -31,7 +32,7 @@ export function NotificationsMenu() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
-    if (!userId) return;
+    if (!NOTIFICATIONS_ENABLED || !userId) return;
     setLoading(true);
     const { data } = await supabase
       .from('notifications')
@@ -44,6 +45,7 @@ export function NotificationsMenu() {
   }, [userId]);
 
   useEffect(() => {
+    if (!NOTIFICATIONS_ENABLED) return;
     load();
     if (!userId) return;
 
@@ -86,6 +88,7 @@ export function NotificationsMenu() {
   const unread = notifications.filter((n) => !n.is_read).length;
 
   const markRead = (id: string) => {
+    if (!NOTIFICATIONS_ENABLED) return;
     setNotifications((current) =>
       current.map((n) => (n.id === id ? { ...n, is_read: true } : n)),
     );
@@ -93,7 +96,7 @@ export function NotificationsMenu() {
   };
 
   const markAllRead = async () => {
-    if (!user) return;
+    if (!NOTIFICATIONS_ENABLED || !user) return;
     const { error } = await supabase
       .from('notifications')
       .update({ is_read: true })

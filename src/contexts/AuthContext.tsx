@@ -16,7 +16,7 @@ interface AuthContextType {
   role: AppRole | null;
   /** All roles assigned to this user (multi-role supported). */
   roles: AppRole[];
-  /** Effective permissions from `role_permissions` (DB-authoritative). */
+  /** Effective permissions derived from the user's roles. */
   permissions: string[];
   loading: boolean;
   can: (permission: Permission | string) => boolean;
@@ -90,14 +90,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setRoles(assigned);
       setRole(assigned[0] ?? null);
 
-      // Database-authoritative permissions, with a safe default fallback when
-      // the migration/RPC is not available yet.
-      const { data: permData } = await supabase.rpc('current_user_permissions');
-      setPermissions(
-        Array.isArray(permData) && permData.length
-          ? (permData as string[])
-          : permissionsForRoles(assigned),
-      );
+      // Derive permissions from the user's roles locally. The optional DB RPC
+      // `current_user_permissions` is not deployed in every environment, so it
+      // is intentionally not called here.
+      setPermissions(permissionsForRoles(assigned));
     } catch (error) {
       console.error('Error fetching user data:', error);
       setPermissions(permissionsForRoles(roles));

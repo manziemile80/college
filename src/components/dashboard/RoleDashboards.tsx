@@ -15,6 +15,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { buildScope } from '@/lib/scope';
 import { cn } from '@/lib/utils';
+import { NOTIFICATIONS_ENABLED } from '@/lib/backendFeatures';
 import {
   calculateTermResults,
   formatMark,
@@ -387,13 +388,13 @@ function useDashboardFeed() {
     setLoading(true);
     (async () => {
       const requests: any[] = [];
-      if (user?.id) {
+      if (NOTIFICATIONS_ENABLED && user?.id) {
         requests.push(
           (supabase as any).from('notifications').select('*')
             .eq('user_id', user.id).order('created_at', { ascending: false }).limit(8),
         );
       }
-      if (rolesKey) {
+      if (NOTIFICATIONS_ENABLED && rolesKey) {
         requests.push(
           (supabase as any).from('notifications').select('*')
             .in('role', rolesKey.split('|')).order('created_at', { ascending: false }).limit(8),

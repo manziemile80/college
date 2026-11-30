@@ -7,6 +7,7 @@ import { Bell, CheckCircle, Check, Clock, RefreshCw, XCircle } from '@/lib/icons
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { NOTIFICATIONS_ENABLED } from '@/lib/backendFeatures';
 
 /** The notifications table is newer than the generated client types. */
 const db = supabase as any;
@@ -45,7 +46,10 @@ export default function Notifications() {
   const [markingAll, setMarkingAll] = useState(false);
 
   const load = useCallback(async () => {
-    if (!user) return;
+    if (!NOTIFICATIONS_ENABLED || !user) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -75,7 +79,7 @@ export default function Notifications() {
   );
 
   const markRead = async (notification: NotificationRow) => {
-    if (notification.is_read) return;
+    if (!NOTIFICATIONS_ENABLED || notification.is_read) return;
     setBusyId(notification.id);
     try {
       const { error: updateError } = await db
@@ -95,7 +99,7 @@ export default function Notifications() {
   };
 
   const markAllRead = async () => {
-    if (!user || unreadCount === 0) return;
+    if (!NOTIFICATIONS_ENABLED || !user || unreadCount === 0) return;
     setMarkingAll(true);
     try {
       const { error: updateError } = await db
