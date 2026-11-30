@@ -9,6 +9,7 @@ import { format } from 'date-fns';
 import { Bell, Shield, ShieldCheck, ScrollText, User, Camera, Trash2 } from '@/lib/icons';
 import { fileToAvatarDataUrl } from '@/lib/avatar';
 import { roleBadges } from '@/components/layout/navItems';
+import { DefaultAvatar } from '@/components/ui/DefaultAvatar';
 import { toast } from 'sonner';
 
 export default function Settings() {
@@ -141,7 +142,7 @@ export default function Settings() {
                 {avatarUrl ? (
                   <img src={avatarUrl} alt="Profile" />
                 ) : (
-                  <User className="fs-2 text-secondary" />
+                  <DefaultAvatar className="h-full w-full" />
                 )}
               </div>
               <div className="bd-profile-identity">

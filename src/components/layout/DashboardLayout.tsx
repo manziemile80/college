@@ -8,6 +8,7 @@ import { navItems, roleBadges } from './navItems';
 import { SidebarNav } from './SidebarNav';
 import { Footer } from './Footer';
 import { NotificationsMenu } from './NotificationsMenu';
+import { DefaultAvatar } from '@/components/ui/DefaultAvatar';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -93,7 +94,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               className="w-7 h-7 rounded-full object-cover border border-slate-200 dark:border-slate-600"
             />
           ) : (
-            <span className="text-sm font-bold text-slate-700 dark:text-slate-200">{profile?.full_name?.charAt(0)?.toUpperCase() || 'U'}</span>
+            <DefaultAvatar className="h-7 w-7" />
           )}
           <span className="flex flex-col leading-tight">
             <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[150px] no-underline">{profile?.full_name || 'User'}</span>
