@@ -2,6 +2,7 @@
 import { BehaviorScoreWithDetails, BehaviorCategory } from '@/types/database';
 import { ScoreBadge } from '@/components/dashboard/ScoreBadge';
 import { SmsNotificationsPanel } from './SmsNotificationsPanel';
+import { X } from '@/lib/icons';
 import { format } from 'date-fns';
 
 interface ScoreDetailsDialogProps {
@@ -41,7 +42,15 @@ export function ScoreDetailsDialog({
           <div className="modal-content">
             <div className="modal-header d-flex justify-content-between align-items-center border-bottom border-secondary-subtle py-3">
               <h5 className="modal-title fw-semibold text-main mb-0">Score Details</h5>
-              <button type="button" className="btn-close" onClick={() => onOpenChange(false)} aria-label="Close" />
+              <button
+                type="button"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-emerald-600 text-white hover:bg-emerald-700"
+                onClick={() => onOpenChange(false)}
+                aria-label="Close score details"
+                title="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
             <div className="modal-body d-flex flex-column gap-4">
               {/* Student Info */}
