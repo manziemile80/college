@@ -5,7 +5,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { Eye, EyeOff, Loader2, GraduationCap, Mail, Lock, CheckCircle2, ArrowRight, ArrowUpRight, BookOpen, CalendarCheck } from '@/lib/icons';
 import { toast } from 'sonner';
 import schoolLogo from '@/assets/college-rebero-logo.png';
-import schoolImage from '@/assets/landing-school.jpg';
 
 interface PromoStats { students: number; classes: number; attendanceRate: number; }
 
@@ -194,14 +193,8 @@ export default function Login() {
           </div>
         </div>
 
-        {/* Right section — school image + promo (stacks below the form on mobile) */}
+        {/* Right section — promo panel (stacks below the form on mobile) */}
         <div className="relative flex items-center justify-center overflow-hidden mx-4 mb-6 lg:mx-0 lg:mb-0 lg:min-h-screen rounded-[20px] bg-emerald-900 min-h-[280px] sm:min-h-[360px]">
-          <img
-            src={schoolImage}
-            alt="School building at College De Rebero"
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-30"
-          />
-          <div className="absolute inset-0 bg-black/25" />
           <div className="relative w-full max-w-xl px-6 py-10 sm:px-8 lg:py-8 text-white text-center">
             <h2 className="text-2xl sm:text-3xl font-bold text-white">Empowering Schools to Build Better Students</h2>
             <p className="mt-4 text-sm opacity-90">
