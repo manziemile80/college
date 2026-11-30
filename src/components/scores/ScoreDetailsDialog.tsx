@@ -1,4 +1,5 @@
-﻿import { BehaviorScoreWithDetails, BehaviorCategory } from '@/types/database';
+﻿import { useEffect } from 'react';
+import { BehaviorScoreWithDetails, BehaviorCategory } from '@/types/database';
 import { ScoreBadge } from '@/components/dashboard/ScoreBadge';
 import { SmsNotificationsPanel } from './SmsNotificationsPanel';
 import { format } from 'date-fns';
@@ -21,11 +22,20 @@ export function ScoreDetailsDialog({
   open,
   onOpenChange,
 }: ScoreDetailsDialogProps) {
-  if (!score) return null;
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onOpenChange(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onOpenChange]);
+
+  if (!open || !score) return null;
 
   return (
     <>
-      <div className="bd-modal-backdrop" />
+      <div className="bd-modal-backdrop" onClick={() => onOpenChange(false)} />
       <div className="bd-modal show">
         <div className="modal-dialog modal-dialog-scrollable modal-dialog-centered">
           <div className="modal-content">
