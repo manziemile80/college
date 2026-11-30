@@ -52,16 +52,16 @@ interface SubjectRow {
   name: string;
 }
 
-const roleMeta: Record<AppRole, { label: string; icon: React.ComponentType<any>; badge: string }> = {
-  admin: { label: 'Administrator', icon: ShieldAlert, badge: 'badge text-bg-danger' },
-  teacher: { label: 'Teacher', icon: ShieldCheck, badge: 'badge text-bg-success' },
-  parent: { label: 'Parent', icon: Shield, badge: 'badge text-bg-info' },
-  student: { label: 'Student', icon: Shield, badge: 'badge text-bg-warning' },
-  stock_manager: { label: 'Stock Manager', icon: Shield, badge: 'badge text-bg-secondary' },
-  storekeeper: { label: 'Storekeeper', icon: Shield, badge: 'badge text-bg-secondary' },
-  dos: { label: 'Director of Studies', icon: ShieldCheck, badge: 'badge text-bg-primary' },
-  dod: { label: 'Director of Discipline', icon: ShieldAlert, badge: 'badge text-bg-danger' },
-  viewer: { label: 'Viewer (read-only)', icon: Shield, badge: 'badge text-bg-secondary' },
+const roleMeta: Record<AppRole, { label: string; icon: React.ComponentType<any>; chip: string }> = {
+  admin: { label: 'Administrator', icon: ShieldAlert, chip: 'bd-role-chip bd-role-admin' },
+  teacher: { label: 'Teacher', icon: ShieldCheck, chip: 'bd-role-chip bd-role-teacher' },
+  parent: { label: 'Parent', icon: Shield, chip: 'bd-role-chip bd-role-parent' },
+  student: { label: 'Student', icon: Shield, chip: 'bd-role-chip bd-role-student' },
+  stock_manager: { label: 'Stock Manager', icon: Shield, chip: 'bd-role-chip bd-role-stock' },
+  storekeeper: { label: 'Storekeeper', icon: Shield, chip: 'bd-role-chip bd-role-stock' },
+  dos: { label: 'Director of Studies', icon: ShieldCheck, chip: 'bd-role-chip bd-role-dos' },
+  dod: { label: 'Director of Discipline', icon: ShieldAlert, chip: 'bd-role-chip bd-role-dod' },
+  viewer: { label: 'Viewer (read-only)', icon: Shield, chip: 'bd-role-chip bd-role-viewer' },
 };
 
 /** Invoke the admin-only edge function and surface the backend error message. */
@@ -598,7 +598,7 @@ export default function UsersPage() {
             ) : (
               <div className="card">
                 <div className="table-responsive">
-                  <table className="table table-hover align-middle mb-0">
+                  <table className="bd-users-table table table-hover align-middle mb-0">
                     <thead>
                       <tr className="border-bottom border-secondary-subtle">
                         <th scope="col">User</th>
@@ -638,14 +638,14 @@ export default function UsersPage() {
                             <td>
                               <div className="d-flex flex-wrap gap-1">
                                 {u.roles.length === 0 && (
-                                  <span className="badge text-bg-secondary bd-fs-sm">No role</span>
+                                  <span className="bd-role-chip bd-role-viewer">No role</span>
                                 )}
                                 {u.roles.map((role) => {
                                   const meta = roleMeta[role];
                                   const Icon = meta?.icon || Shield;
                                   return (
-                                    <span key={role} className={cn(meta?.badge || 'badge text-bg-secondary', 'd-inline-flex align-items-center gap-1 bd-fs-sm')}>
-                                      <Icon className="fs-6" />
+                                    <span key={role} className={meta?.chip || 'bd-role-chip bd-role-viewer'}>
+                                      <Icon />
                                       {meta?.label || role}
                                     </span>
                                   );

@@ -1158,6 +1158,50 @@ html.dark .bd-app-sidebar .hover\:bg-slate-100:hover { background-color: #334155
 .bd-collapsed-nav::-webkit-scrollbar { width: 4px; }
 .bd-collapsed-nav::-webkit-scrollbar-thumb { background-color: var(--bd-border); border-radius: 999px; }
 
+/* ── Users table: clearer header and hover state ── */
+.bd-users-table thead th {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--bd-text-muted);
+  background-color: var(--bd-bg-alt);
+  padding: 0.75rem 1rem;
+}
+.bd-users-table tbody td { padding: 0.875rem 1rem; }
+.bd-users-table tbody tr { transition: background-color 0.15s ease; }
+.bd-users-table tbody tr:hover { background-color: var(--bd-bg-alt); }
+
+/* ── User roles: attractive role chips in tables ── */
+.bd-role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.bd-role-chip svg { width: 14px; height: 14px; flex-shrink: 0; }
+.bd-role-admin { background-color: #DC2626; color: #FFFFFF; }
+.bd-role-teacher { background-color: #DCFCE7; color: #15803D; border-color: #BBF7D0; }
+.bd-role-parent { background-color: #E0F2FE; color: #0369A1; border-color: #BAE6FD; }
+.bd-role-student { background-color: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+.bd-role-stock { background-color: #F1F5F9; color: #475569; border-color: #E2E8F0; }
+.bd-role-dos { background-color: #DBEAFE; color: #1D4ED8; border-color: #BFDBFE; }
+.bd-role-dod { background-color: #FEE2E2; color: #B91C1C; border-color: #FECACA; }
+.bd-role-viewer { background-color: #F8FAFC; color: #64748B; border-color: #E2E8F0; }
+html.dark .bd-role-teacher { background-color: #14532D; color: #86EFAC; border-color: #166534; }
+html.dark .bd-role-parent { background-color: #0C4A6E; color: #BAE6FD; border-color: #075985; }
+html.dark .bd-role-student { background-color: #78350F; color: #FDE68A; border-color: #92400E; }
+html.dark .bd-role-stock { background-color: #334155; color: #CBD5E1; border-color: #475569; }
+html.dark .bd-role-dos { background-color: #1E3A8A; color: #BFDBFE; border-color: #1D4ED8; }
+html.dark .bd-role-dod { background-color: #7F1D1D; color: #FECACA; border-color: #991B1B; }
+html.dark .bd-role-viewer { background-color: #334155; color: #94A3B8; border-color: #475569; }
+
 /* ── Settings: profile photo section ── */
 .bd-profile-photo-panel {
   padding: 1.25rem;
