@@ -71,14 +71,14 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
           })}
         </nav>
         <div className="flex flex-col items-center gap-2 border-t border-slate-200 dark:border-slate-700 px-2 py-3">
-          <button type="button" className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-700" onClick={toggleTheme} aria-label="Toggle theme" title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+          <button type="button" className="bd-side-action w-10 h-10 p-0" onClick={toggleTheme} aria-label="Toggle theme" title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
             {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </button>
-          <button type="button" className="inline-flex items-center justify-center w-10 h-10 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700" onClick={() => onCollapseToggle?.()} aria-label="Expand sidebar" title="Expand sidebar">
+          <button type="button" className="bd-side-action w-10 h-10 p-0" onClick={() => onCollapseToggle?.()} aria-label="Expand sidebar" title="Expand sidebar">
             <ChevronRight className="w-5 h-5" />
           </button>
-          <button type="button" className="bd-signout-btn w-10 h-10 p-0 text-slate-500" onClick={() => { signOut(); onLinkSelect?.(); }} aria-label="Sign out" title="Sign out">
-            <LogOut className="w-5 h-5 text-red-600" />
+          <button type="button" className="bd-signout-btn w-10 h-10 p-0" onClick={() => { signOut(); onLinkSelect?.(); }} aria-label="Sign out" title="Sign out">
+            <LogOut className="w-5 h-5" />
           </button>
         </div>
       </>
@@ -122,13 +122,13 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
           <UserCog className="w-5 h-5 shrink-0" />
           <span className="flex-1 truncate">Profile &amp; account</span>
         </Link>
-        <button type="button" className="bd-signout-btn w-full justify-start text-slate-600 dark:text-slate-300" onClick={() => { signOut(); onLinkSelect?.(); }}>
-          <LogOut className="w-5 h-5 shrink-0 text-red-600" />
+        <button type="button" className="bd-signout-btn w-full justify-start" onClick={() => { signOut(); onLinkSelect?.(); }}>
+          <LogOut className="w-5 h-5 shrink-0" />
           <span>Sign out</span>
         </button>
         <button
           type="button"
-          className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
+          className="bd-side-action w-full justify-start"
           onClick={toggleTheme}
           aria-label="Toggle theme"
           aria-pressed={theme === 'dark'}
@@ -147,7 +147,7 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
           </span>
           <span>{theme === 'dark' ? 'Dark mode' : 'Light mode'}</span>
         </button>
-        <button type="button" className="mx-auto inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700" onClick={() => onCollapseToggle?.()} aria-label="Collapse sidebar" title="Collapse sidebar">
+        <button type="button" className="bd-side-action mx-auto w-10 h-10 p-0" onClick={() => onCollapseToggle?.()} aria-label="Collapse sidebar" title="Collapse sidebar">
           <ChevronLeft className="w-5 h-5" />
         </button>
       </div>
