@@ -61,10 +61,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
         <Link to="/dashboard" className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100 shrink-0" aria-label="College De Rebero home">
           <img src={schoolLogo} alt="College De Rebero" width={28} height={28} />
-          <span className="bd-topbar-title hidden sm:inline">College De Rebero</span>
+          <span className="bd-topbar-title hidden sm:inline font-bold text-black">College De Rebero</span>
         </Link>
 
-        <span className="bd-topbar-subtitle hidden md:inline flex-1 min-w-0 text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
+        <span className="bd-topbar-subtitle hidden md:inline flex-1 min-w-0 text-sm font-bold text-black truncate">
           Student Behavior Management System
         </span>
 
