@@ -1119,17 +1119,26 @@ img.bd-avatar-img {
   border-radius: 100% !important;
 }
 
-/* ── Top bar labels: bold black in light mode, light in dark mode ── */
+/* ── Top bar stays light so the bold black title is always readable ── */
 .bd-topbar .bd-topbar-title,
 .bd-topbar .bd-topbar-subtitle {
   color: #000000 !important;
   font-weight: 700 !important;
 }
-html.dark .bd-topbar .bd-topbar-title {
-  color: #FFFFFF !important;
+html.dark .bd-topbar {
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+  color: #0F172A;
 }
+html.dark .bd-topbar .bd-topbar-title,
 html.dark .bd-topbar .bd-topbar-subtitle {
-  color: #CBD5E1 !important;
+  color: #000000 !important;
+  font-weight: 700 !important;
+}
+html.dark .bd-topbar input[type="search"] {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #E2E8F0 !important;
 }
 
 /* ── Sidebar follows the global dark theme ── */

@@ -49,7 +49,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <div className={cn('min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100', sidebarCollapsed && 'sidebar-collapsed')}>
       {/* Top navigation bar */}
-      <header className="bd-topbar fixed top-0 left-0 right-0 z-30 h-16 flex items-center gap-3 px-4 bg-white border-b border-slate-200 shadow-sm dark:bg-slate-800 dark:border-slate-700">
+      <header className="bd-topbar fixed top-0 left-0 right-0 z-30 h-16 flex items-center gap-3 px-4 bg-white border-b border-slate-200 shadow-sm">
         <button
           type="button"
           className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-slate-500 hover:bg-slate-100"
@@ -71,7 +71,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         <div className="hidden md:flex flex-1 min-w-[160px] max-w-[460px]">
           <input
             type="search"
-            className="w-full rounded-full border border-slate-200 px-4 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"
+            className="w-full rounded-full border border-slate-200 px-4 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             placeholder="Search anything..."
             aria-label="Search"
           />
