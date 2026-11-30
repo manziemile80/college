@@ -9,3 +9,11 @@
  * (and the later RBAC migration) to turn notifications back on.
  */
 export const NOTIFICATIONS_ENABLED = import.meta.env.VITE_NOTIFICATIONS_ENABLED === 'true';
+
+/**
+ * The admin-user-management edge function is not deployed in production yet,
+ * so the Supabase gateway returns 404 to the browser's CORS preflight.
+ * Set VITE_ADMIN_FUNCTION_ENABLED=true after deploying the function with
+ * `supabase functions deploy admin-user-management --no-verify-jwt`.
+ */
+export const ADMIN_FUNCTION_ENABLED = import.meta.env.VITE_ADMIN_FUNCTION_ENABLED === 'true';

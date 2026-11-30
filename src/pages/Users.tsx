@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { DEFAULT_ROLE_PERMISSIONS, PERMISSIONS } from '@/lib/permissions';
+import { ADMIN_FUNCTION_ENABLED } from '@/lib/backendFeatures';
 
 /**
  * Generated database types predate the latest migration (new RPCs and tables),
@@ -65,6 +66,9 @@ const roleMeta: Record<AppRole, { label: string; icon: React.ComponentType<any>;
 
 /** Invoke the admin-only edge function and surface the backend error message. */
 async function invokeAdmin<T = any>(body: Record<string, unknown>): Promise<T> {
+  if (!ADMIN_FUNCTION_ENABLED) {
+    throw new Error('User management service is not available yet. Deploy the admin-user-management edge function.');
+  }
   const { data, error } = await supabase.functions.invoke('admin-user-management', { body });
   if (error) {
     let message = error.message;

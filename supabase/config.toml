@@ -13,4 +13,6 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.admin-user-management]
-verify_jwt = true
+# The function verifies the JWT itself via getUser(), so the gateway must allow
+# unauthenticated OPTIONS preflight requests from the browser.
+verify_jwt = false
