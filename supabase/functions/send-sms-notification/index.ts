@@ -22,6 +22,8 @@ interface SmsRequest {
   studentId: string;
   score: number;
   date: string;
+  /** Optional: resend only to this parent instead of all primary contacts. */
+  parentId?: string;
 }
 
 function isDateString(value: unknown): value is string {
@@ -94,7 +96,11 @@ const handler = async (req: Request): Promise<Response> => {
     const studentId = body.studentId;
     const score = body.score;
     const date = body.date;
+    const parentId = body.parentId;
 
+    if (parentId !== undefined && !isUuid(parentId)) {
+      return json({ error: "parentId must be a valid UUID" }, 400);
+    }
     if (!isUuid(behaviorScoreId)) {
       return json({ error: "behaviorScoreId must be a valid UUID" }, 400);
     }
@@ -155,12 +161,15 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log(`Student found: ${student.first_name} ${student.last_name}`);
 
-    // Get primary contact parents
-    const { data: parentLinks } = await supabase
+    // Normal sends go to primary contacts. A resend targets the exact parent
+    // on the failed notification, even if that parent is not the primary one.
+    const parentQuery = supabase
       .from("student_parents")
       .select("parent:parents(*)")
-      .eq("student_id", studentId)
-      .eq("is_primary_contact", true);
+      .eq("student_id", studentId);
+    const { data: parentLinks } = parentId
+      ? await parentQuery
+      : await parentQuery.eq("is_primary_contact", true);
 
     if (!parentLinks || parentLinks.length === 0) {
       console.log("No primary contact parent found for student");
@@ -169,9 +178,20 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log(`Found ${parentLinks.length} primary contact parent(s)`);
 
+    // A resend from Score Details targets the exact parent on the failed
+    // notification; never fall back to a different contact number.
+    let recipients = parentLinks;
+    if (parentId) {
+      recipients = parentLinks.filter((link) => (link.parent as any)?.id === parentId);
+      if (recipients.length === 0) {
+        console.error("Requested parent is not linked to this student");
+        return json({ error: "Parent is not linked to this student" }, 400);
+      }
+    }
+
     const results = [];
 
-    for (const link of parentLinks) {
+    for (const link of recipients) {
       const parent = link.parent as any;
       if (!parent || !parent.phone) {
         console.log("Parent has no phone number, skipping");

@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 interface SmsNotification {
   id: string;
+  parent_id: string | null;
   phone_number: string;
   message: string;
   status: string;
@@ -51,12 +52,6 @@ export function SmsNotificationsPanel({ behaviorScoreId }: SmsNotificationsPanel
   const handleResend = async (notification: SmsNotification) => {
     setResendingId(notification.id);
     try {
-      // Delete the old failed notification
-      await supabase
-        .from('sms_notifications')
-        .delete()
-        .eq('id', notification.id);
-
       // Get the behavior score to get student info
       const { data: scoreData } = await supabase
         .from('behavior_scores')
@@ -75,12 +70,20 @@ export function SmsNotificationsPanel({ behaviorScoreId }: SmsNotificationsPanel
           studentId: scoreData.student_id,
           score: scoreData.score,
           date: scoreData.score_date,
+          // Resend only to the parent shown on this notification.
+          parentId: notification.parent_id ?? undefined,
         },
       });
 
       if (response.error) {
         throw new Error(response.error.message);
       }
+
+      // Remove the failed record only after the resend succeeded.
+      await supabase
+        .from('sms_notifications')
+        .delete()
+        .eq('id', notification.id);
 
       toast.success('SMS resent successfully');
       fetchNotifications();
