@@ -2,7 +2,6 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
-import schoolLogo from '@/assets/college-rebero-logo.png';
 import { UserCog, LogOut, Sun, Moon, ChevronLeft, ChevronRight } from '@/lib/icons';
 import { navItems, NavItem } from './navItems';
 import { hasAnyPermission } from '@/lib/permissions';
@@ -53,9 +52,6 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
   if (collapsed) {
     return (
       <>
-        <div className="flex justify-center items-center px-2 py-4 border-b border-slate-200 dark:border-slate-700">
-          <img src={schoolLogo} alt="College De Rebero" width={30} height={30} className="rounded-lg" />
-        </div>
         <nav className="bd-collapsed-nav flex flex-1 flex-col items-center gap-2 overflow-y-auto px-2 py-4">
           {visible.map((item) => {
             const isActive = location.pathname === item.href;
@@ -91,11 +87,6 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
 
   return (
     <>
-      {/* Institution header — name lives in the top bar, so keep only the logo here */}
-      <div className="flex justify-center items-center px-4 py-3 border-b border-slate-200 dark:border-slate-700">
-        <img src={schoolLogo} alt="College De Rebero" width={30} height={30} className="rounded-lg" />
-      </div>
-
       {/* Navigation groups */}
       <nav className="flex flex-1 flex-col overflow-y-auto px-2 py-3 gap-1">
         {Object.entries(
