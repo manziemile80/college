@@ -1158,6 +1158,18 @@ html.dark .bd-app-sidebar .hover\:bg-slate-100:hover { background-color: #334155
 .bd-collapsed-nav::-webkit-scrollbar { width: 4px; }
 .bd-collapsed-nav::-webkit-scrollbar-thumb { background-color: var(--bd-border); border-radius: 999px; }
 
+/* ── Users table: compact row action buttons ── */
+.bd-user-actions { gap: 0.25rem !important; }
+.bd-user-actions .btn {
+  min-height: 30px;
+  padding: 0.2rem 0.45rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  border-radius: 0.5rem;
+  gap: 0.25rem;
+}
+.bd-user-actions .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
 /* ── Users table: clearer header and hover state ── */
 .bd-users-table thead th {
   font-size: 0.75rem;

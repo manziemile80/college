@@ -661,7 +661,7 @@ export default function UsersPage() {
                               {u.created_at ? format(new Date(u.created_at), 'MMM d, yyyy') : '—'}
                             </td>
                             <td className="text-end">
-                              <div className="d-flex justify-content-end flex-wrap gap-1">
+                              <div className="bd-user-actions d-flex justify-content-end flex-wrap gap-1">
                                 <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => openEdit(u)}>
                                   <Pencil /> Edit
                                 </button>
