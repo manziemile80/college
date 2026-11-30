@@ -4,8 +4,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Eye, EyeOff, Loader2, ShieldCheck, GraduationCap } from '@/lib/icons';
 import schoolLogo from '@/assets/college-rebero-logo.png';
 import { toast } from 'sonner';
+import { useLightThemeOnly } from '@/hooks/useLightThemeOnly';
 
 export default function Signup() {
+  useLightThemeOnly();
   const { user, loading: authLoading, signUp } = useAuth();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');

@@ -49,7 +49,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <div className={cn('min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100', sidebarCollapsed && 'sidebar-collapsed')}>
       {/* Top navigation bar */}
-      <header className="bd-topbar fixed top-0 left-0 right-0 z-30 h-16 flex items-center gap-3 px-4 bg-white border-b border-slate-200 shadow-sm">
+      <header className="bd-topbar fixed top-0 left-0 right-0 z-30 h-16 flex items-center gap-2 sm:gap-3 px-3 sm:px-4 bg-white border-b border-slate-200 shadow-sm">
         <button
           type="button"
           className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-slate-500 hover:bg-slate-100"
@@ -61,14 +61,14 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
         <Link to="/dashboard" className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100 shrink-0" aria-label="College De Rebero home">
           <img src={schoolLogo} alt="College De Rebero" width={28} height={28} />
-          <span className="bd-topbar-title hidden sm:inline font-bold text-black">College De Rebero</span>
+          <span className="bd-topbar-title hidden sm:inline font-bold text-black truncate">College De Rebero</span>
         </Link>
 
-        <span className="bd-topbar-subtitle hidden md:inline flex-1 min-w-0 text-sm font-bold text-black truncate">
+        <span className="bd-topbar-subtitle hidden lg:inline flex-1 min-w-0 text-sm font-bold text-black truncate">
           Student Behavior Management System
         </span>
 
-        <div className="hidden md:flex flex-1 min-w-[160px] max-w-[460px]">
+        <div className="hidden lg:flex flex-1 min-w-[140px] max-w-[420px]">
           <input
             type="search"
             className="w-full rounded-full border border-slate-200 px-4 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -81,7 +81,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
         <Link
           to="/settings"
-          className="hidden sm:flex items-center gap-2 mr-1 rounded-lg px-2 py-1 no-underline hover:no-underline hover:bg-slate-100 dark:hover:bg-slate-700"
+          className="flex items-center gap-2 mr-1 rounded-lg px-1 sm:px-2 py-1 no-underline hover:no-underline hover:bg-slate-100 dark:hover:bg-slate-700 shrink-0"
           aria-label="Manage profile"
           title="Manage profile"
         >
@@ -94,7 +94,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           ) : (
             <DefaultAvatar className="h-7 w-7" />
           )}
-          <span className="flex flex-col leading-tight">
+          <span className="hidden lg:flex flex-col leading-tight">
             <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[150px] no-underline">{profile?.full_name || 'User'}</span>
             <span className="text-xs text-slate-500 truncate max-w-[150px]">{role ? roleBadges[role]?.label : ''}</span>
           </span>

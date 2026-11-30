@@ -3,9 +3,11 @@ import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Eye, EyeOff, Loader2, GraduationCap, Mail, Lock, CheckCircle2, ArrowRight, ArrowUpRight } from '@/lib/icons';
 import { toast } from 'sonner';
+import { useLightThemeOnly } from '@/hooks/useLightThemeOnly';
 import schoolLogo from '@/assets/college-rebero-logo.png';
 
 export default function Login() {
+  useLightThemeOnly();
   const { user, loading: authLoading, signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
