@@ -156,7 +156,7 @@ export default function Index() {
             <div className="position-absolute inset-0 bg-dark" />
             <div className="position-relative z-3 d-flex flex-column justify-content-center gap-3">
               <p className="d-inline-flex align-items-center gap-2 rounded-pill border border-light bg-light px-3 py-1 bd-fs-sm text-dark text-light fw-medium">
-                <Building2 className="fs-6" /> College De Rebero · Kigali, Rwanda
+                <Building2 className="fs-6" /> College De Rebero · Gicumbi, Ruvune, Rebero
               </p>
               <h1 className="bd-fs-5 fw-bold text-white mb-0">Student Behavior &amp; Academic Records</h1>
               <p className="bd-fs-md text-white opacity-90 max-w-2xl">

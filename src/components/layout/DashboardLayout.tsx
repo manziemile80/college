@@ -1,10 +1,9 @@
 ﻿import { ReactNode, useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
 import schoolLogo from '@/assets/college-rebero-logo.png';
-import { Loader2, Menu, Sun, Moon, UserCog, LogOut, X } from '@/lib/icons';
+import { Loader2, Menu, UserCog, LogOut, X } from '@/lib/icons';
 import { navItems } from './navItems';
 import { SidebarNav } from './SidebarNav';
 import { Footer } from './Footer';
@@ -16,7 +15,6 @@ interface DashboardLayoutProps {
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   const { user, loading, role, profile, signOut } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggleCollapsed = () => setSidebarCollapsed((v) => !v);
@@ -83,10 +81,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         </div>
 
         <NotificationsMenu />
-
-        <button type="button" className="inline-flex items-center justify-center w-10 h-10 rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700" onClick={toggleTheme} title="Toggle theme">
-          {theme === 'dark' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
-        </button>
 
         <div className="relative group">
           <button type="button" className="bd-user-avatar inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-600 text-white font-semibold text-sm" aria-label="User menu">

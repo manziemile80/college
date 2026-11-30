@@ -1,5 +1,5 @@
 ﻿import schoolLogo from '@/assets/college-rebero-logo.png';
-import { MapPin, Phone, Mail, Building2, ArrowUpRight } from '@/lib/icons';
+import { MapPin, Phone, Mail, ArrowUpRight } from '@/lib/icons';
 
 const LIVE_SITE_URL = 'https://college-mis-beta.vercel.app/';
 
@@ -30,7 +30,6 @@ export function Footer() {
         <div>
           <p className="font-semibold mb-3">School</p>
           <ul className="flex flex-col gap-1 text-sm text-slate-500">
-            <li className="flex items-center gap-2"><Building2 className="w-4 h-4" /> East Campus, Kigali</li>
             <li className="flex items-center gap-2"><MapPin className="w-4 h-4" /> Gicumbi, Ruvune, Rebero</li>
           </ul>
         </div>

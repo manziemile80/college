@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { STOCK_ENABLED } from '@/lib/backendFeatures';
 
 export interface Product {
   id: string; name: string; product_code: string; category: string; unit: string;
@@ -47,6 +48,12 @@ export function useStockData() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    if (!STOCK_ENABLED) {
+      setData(empty);
+      setError(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     const [p, b, m, s, si, so] = await Promise.all([
       supabase.from('stock_items').select('*').order('name'),

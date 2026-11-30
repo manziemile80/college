@@ -17,3 +17,11 @@ export const NOTIFICATIONS_ENABLED = import.meta.env.VITE_NOTIFICATIONS_ENABLED 
  * `supabase functions deploy admin-user-management --no-verify-jwt`.
  */
 export const ADMIN_FUNCTION_ENABLED = import.meta.env.VITE_ADMIN_FUNCTION_ENABLED === 'true';
+
+/**
+ * Stock tables come from the stock module migration. Until it is applied in
+ * production, skip those queries so the app does not show a schema error.
+ * Set VITE_STOCK_ENABLED=true after applying
+ * `supabase/migrations/20261125020000_stock_module.sql`.
+ */
+export const STOCK_ENABLED = import.meta.env.VITE_STOCK_ENABLED === 'true';

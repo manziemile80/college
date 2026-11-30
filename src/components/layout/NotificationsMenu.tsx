@@ -111,12 +111,12 @@ export function NotificationsMenu() {
     <div className="relative" ref={containerRef}>
       <button
         type="button"
-        className="relative inline-flex items-center justify-center w-10 h-10 rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"
+        className="relative inline-flex items-center justify-center w-8 h-8 rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"
         title="Notifications"
         aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
         onClick={() => setOpen((v) => !v)}
       >
-        <Bell className="w-5 h-5" />
+        <Bell className="w-4 h-4" />
         {unread > 0 && (
           <span className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-600 text-white text-[10px] font-semibold flex items-center justify-center">
             {unread > 9 ? '9+' : unread}

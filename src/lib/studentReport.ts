@@ -224,7 +224,7 @@ export function buildStudentReport(input: ReportInput): void {
   doc.setDrawColor(150); doc.setLineWidth(0.2);
   doc.line(10, pageH - 14, pageW - 10, pageH - 14);
   doc.setFontSize(8); doc.setTextColor(100);
-  doc.text('College De Rebero • P.O. Box 000 Kigali, Rwanda • Tel: +250 000 000 000 • info@collegederebero.rw', pageW / 2, pageH - 9, { align: 'center' });
+  doc.text('College De Rebero • Gicumbi, Ruvune, Rebero • Tel: +250 000 000 000 • info@collegederebero.rw', pageW / 2, pageH - 9, { align: 'center' });
   doc.text(`College Report Manager • Generated on ${new Date().toLocaleString()} • This is a computer-generated document.`, pageW / 2, pageH - 5, { align: 'center' });
   doc.setTextColor(0);
 }
