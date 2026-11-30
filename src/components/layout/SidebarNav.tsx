@@ -39,7 +39,7 @@ function NavEntry({ item, className, onClick, ariaLabel, title, children }: {
 }
 
 export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }: SidebarNavProps) {
-  const { role, permissions, profile, signOut } = useAuth();
+  const { role, permissions, signOut } = useAuth();
   const location = useLocation();
 
   // Navigation is permission-driven; role lists remain only as a fallback.
@@ -93,13 +93,6 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
           <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">College De Rebero</p>
           <p className="text-xs text-slate-500 mt-0.5">School &amp; E-Learning</p>
         </div>
-      </div>
-
-      {/* User profile section */}
-      <div className="flex items-center gap-3 px-3 py-3 cursor-pointer" onClick={() => onLinkSelect?.()}>
-        <span className="inline-flex items-center justify-center text-sm font-semibold text-slate-600 dark:text-slate-300">
-          {profile?.full_name?.charAt(0)?.toUpperCase() || 'U'}
-        </span>
       </div>
 
       {/* Navigation groups */}
