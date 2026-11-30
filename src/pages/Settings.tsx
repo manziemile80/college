@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -6,8 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { AuditLog } from '@/types/database';
 import { format } from 'date-fns';
-import { Bell, Shield, ShieldCheck, ScrollText, User, Camera } from '@/lib/icons';
-import { fileToAvatarDataUrl } from '@/lib/avatar';
+import { Bell, Shield, ShieldCheck, ScrollText, User } from '@/lib/icons';
 import { toast } from 'sonner';
 
 export default function Settings() {
@@ -17,36 +16,9 @@ export default function Settings() {
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [logsLoading, setLogsLoading] = useState(true);
 
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(profile?.avatar_url ?? null);
-  const [uploadingAvatar, setUploadingAvatar] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   const [fullName, setFullName] = useState(profile?.full_name ?? '');
   const [phone, setPhone] = useState(profile?.phone ?? '');
   const [savingProfile, setSavingProfile] = useState(false);
-
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !user) return;
-    setUploadingAvatar(true);
-    try {
-      const dataUrl = await fileToAvatarDataUrl(file);
-      const { error } = await supabase
-        .from('profiles')
-        .update({ avatar_url: dataUrl })
-        .eq('user_id', user.id);
-      if (error) throw error;
-      setAvatarUrl(dataUrl);
-      await refreshProfile();
-      toast.success('Profile picture updated');
-    } catch (err: any) {
-      console.error('Avatar update failed:', err);
-      toast.error('Failed to update profile picture', { description: err?.message });
-    } finally {
-      setUploadingAvatar(false);
-      e.target.value = '';
-    }
-  };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,7 +40,6 @@ export default function Settings() {
   };
 
   useEffect(() => {
-    setAvatarUrl(profile?.avatar_url ?? null);
     setFullName(profile?.full_name ?? '');
     setPhone(profile?.phone ?? '');
   }, [profile]);
@@ -113,45 +84,14 @@ export default function Settings() {
             </span>
             <div>
               <h5 className="fw-semibold text-main mb-0">My Profile</h5>
-              <p className="text-muted bd-fs-sm mb-0">Manage your profile information and picture</p>
+              <p className="text-muted bd-fs-sm mb-0">Manage your profile information</p>
             </div>
           </div>
           <div className="card-body d-flex flex-column gap-4">
             <div className="d-flex align-items-center gap-4 flex-wrap">
-              <div
-                className="bd-user-avatar d-inline-flex align-items-center justify-content-center rounded-circle bg-secondary-subtle"
-                style={{ width: '96px', height: '96px' }}
-              >
-                {avatarUrl ? (
-                  <img src={avatarUrl} alt="Profile" className="bd-avatar-img" />
-                ) : (
-                  <User className="fs-2 text-secondary" />
-                )}
-              </div>
               <div className="d-flex flex-column gap-2">
                 <p className="fw-semibold text-main mb-0">{profile?.full_name || user?.email}</p>
                 <p className="text-muted bd-fs-sm mb-0">{role || 'No role'}</p>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="d-none"
-                  onChange={handleAvatarUpload}
-                  aria-label="Upload profile picture"
-                />
-                <button
-                  type="button"
-                  className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1"
-                  style={{ borderRadius: '0.5rem' }}
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={uploadingAvatar}
-                >
-                  {uploadingAvatar ? (
-                    <><span className="spinner-border spinner-border-sm" /> Uploading…</>
-                  ) : (
-                    <><Camera /> Change picture</>
-                  )}
-                </button>
               </div>
             </div>
             <form className="d-flex flex-column gap-3" onSubmit={handleSaveProfile}>

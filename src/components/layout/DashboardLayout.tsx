@@ -83,12 +83,8 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         <NotificationsMenu />
 
         <div className="relative group">
-          <button type="button" className="bd-user-avatar inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-600 text-white font-semibold text-sm" aria-label="User menu">
-            {profile?.avatar_url ? (
-              <img src={profile.avatar_url} alt={profile?.full_name || 'User'} className="bd-avatar-img w-full h-full object-cover" />
-            ) : (
-              initials
-            )}
+          <button type="button" className="inline-flex items-center justify-center px-2 py-1 text-sm font-semibold text-slate-700 dark:text-slate-200" aria-label="User menu">
+            {initials}
           </button>
           <div className="bd-user-menu absolute right-0 top-full mt-2 hidden group-hover:block w-56 bg-white shadow-lg border border-slate-200 py-2 dark:bg-slate-800 dark:border-slate-700 z-40">
             <div className="px-3 py-2">
