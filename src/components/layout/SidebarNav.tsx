@@ -1,9 +1,8 @@
 ﻿import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
 import schoolLogo from '@/assets/college-rebero-logo.png';
-import { UserCog, LogOut, Sun, Moon, ChevronLeft, ChevronRight } from '@/lib/icons';
+import { UserCog, LogOut, ChevronLeft, ChevronRight } from '@/lib/icons';
 import { navItems, roleBadges, NavItem } from './navItems';
 import { hasAnyPermission } from '@/lib/permissions';
 
@@ -41,7 +40,6 @@ function NavEntry({ item, className, onClick, ariaLabel, title, children }: {
 
 export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }: SidebarNavProps) {
   const { role, roles, permissions, profile, signOut } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
 
   // Navigation is permission-driven; role lists remain only as a fallback.
@@ -111,9 +109,6 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
             <span key={i} className={cn('self-start text-xs font-semibold px-2 py-0.5 rounded-full mb-1', b.className)}>{b.label}</span>
           ))}
         </div>
-        <button type="button" onClick={toggleTheme} className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-700" aria-label="Toggle theme" title="Toggle theme">
-          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-        </button>
       </div>
 
       {/* Navigation groups */}
@@ -151,10 +146,6 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
           <UserCog className="w-5 h-5 shrink-0" />
           <span className="flex-1 truncate">Profile &amp; account</span>
         </Link>
-        <div className="px-3 py-1">
-          <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">{profile?.full_name || 'User'}</p>
-          <p className="text-xs text-slate-500 truncate">{role || 'No role'}</p>
-        </div>
         <button type="button" className="bd-signout-btn w-full justify-start text-slate-600 dark:text-slate-300" onClick={() => { signOut(); onLinkSelect?.(); }}>
           <LogOut className="w-5 h-5 shrink-0 text-red-600" />
           <span>Sign out</span>
