@@ -91,13 +91,9 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
 
   return (
     <>
-      {/* Institution header */}
-      <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-700">
-        <img src={schoolLogo} alt="College De Rebero" width={28} height={28} />
-        <div className="min-w-0">
-          <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">College De Rebero</p>
-          <p className="text-xs text-slate-500 mt-0.5">School &amp; E-Learning</p>
-        </div>
+      {/* Institution header — name lives in the top bar, so keep only the logo here */}
+      <div className="flex justify-center items-center px-4 py-3 border-b border-slate-200 dark:border-slate-700">
+        <img src={schoolLogo} alt="College De Rebero" width={30} height={30} className="rounded-lg" />
       </div>
 
       {/* Navigation groups */}
