@@ -49,7 +49,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <div className={cn('min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100', sidebarCollapsed && 'sidebar-collapsed')}>
       {/* Top navigation bar */}
-      <header className="fixed top-0 left-0 right-0 z-30 h-16 flex items-center gap-3 px-4 bg-white border-b border-slate-200 shadow-sm dark:bg-slate-800 dark:border-slate-700">
+      <header className="bd-topbar fixed top-0 left-0 right-0 z-30 h-16 flex items-center gap-3 px-4 bg-white border-b border-slate-200 shadow-sm dark:bg-slate-800 dark:border-slate-700">
         <button
           type="button"
           className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-slate-500 hover:bg-slate-100"
@@ -61,10 +61,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
         <Link to="/dashboard" className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100 shrink-0" aria-label="College De Rebero home">
           <img src={schoolLogo} alt="College De Rebero" width={28} height={28} />
-          <span className="hidden sm:inline">College De Rebero</span>
+          <span className="bd-topbar-title hidden sm:inline">College De Rebero</span>
         </Link>
 
-        <span className="hidden md:inline flex-1 min-w-0 text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
+        <span className="bd-topbar-subtitle hidden md:inline flex-1 min-w-0 text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
           Student Behavior Management System
         </span>
 

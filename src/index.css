@@ -1119,6 +1119,14 @@ img.bd-avatar-img {
   border-radius: 100% !important;
 }
 
+/* ── Top bar labels stay clearly readable in dark mode ── */
+html.dark .bd-topbar .bd-topbar-title {
+  color: #FFFFFF !important;
+}
+html.dark .bd-topbar .bd-topbar-subtitle {
+  color: #CBD5E1 !important;
+}
+
 /* ── Sidebar follows the global dark theme ── */
 html.dark .bd-app-sidebar {
   background-color: #1E293B !important;
