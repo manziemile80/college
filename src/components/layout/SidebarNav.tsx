@@ -75,7 +75,7 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
           })}
         </nav>
         <div className="flex flex-col items-center gap-1 border-t border-slate-200 dark:border-slate-700 pt-2 px-2 py-3">
-          <button type="button" className="inline-flex items-center justify-center w-10 h-10 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700" onClick={toggleTheme} aria-label="Toggle theme" title="Toggle theme">
+          <button type="button" className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-700" onClick={toggleTheme} aria-label="Toggle theme" title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
             {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </button>
           <button type="button" className="inline-flex items-center justify-center w-10 h-10 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700" onClick={() => onCollapseToggle?.()} aria-label="Expand sidebar" title="Expand sidebar">
@@ -139,9 +139,26 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
           <LogOut className="w-5 h-5 shrink-0 text-red-600" />
           <span>Sign out</span>
         </button>
-        <button type="button" className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700" onClick={toggleTheme} aria-label="Toggle theme" title="Toggle theme">
-          {theme === 'dark' ? <Sun className="w-5 h-5 shrink-0" /> : <Moon className="w-5 h-5 shrink-0" />}
-          <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
+        <button
+          type="button"
+          className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
+          onClick={toggleTheme}
+          aria-label="Toggle theme"
+          aria-pressed={theme === 'dark'}
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          <span className={cn(
+            'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors',
+            theme === 'dark' ? 'bg-emerald-600' : 'bg-slate-300',
+          )}>
+            <span className={cn(
+              'inline-flex h-5 w-5 items-center justify-center rounded-full bg-white shadow transition-transform',
+              theme === 'dark' ? 'translate-x-[22px]' : 'translate-x-0.5',
+            )}>
+              {theme === 'dark' ? <Moon className="w-3 h-3 text-emerald-700" /> : <Sun className="w-3 h-3 text-amber-500" />}
+            </span>
+          </span>
+          <span>{theme === 'dark' ? 'Dark mode' : 'Light mode'}</span>
         </button>
         <button type="button" className="mx-auto inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700" onClick={() => onCollapseToggle?.()} aria-label="Collapse sidebar" title="Collapse sidebar">
           <ChevronLeft className="w-5 h-5" />
