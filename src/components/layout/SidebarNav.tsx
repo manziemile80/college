@@ -53,10 +53,10 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
   if (collapsed) {
     return (
       <>
-        <div className="flex justify-center items-center px-2 py-3">
-          <img src={schoolLogo} alt="College De Rebero" width={28} height={28} />
+        <div className="flex justify-center items-center px-2 py-4 border-b border-slate-200 dark:border-slate-700">
+          <img src={schoolLogo} alt="College De Rebero" width={30} height={30} className="rounded-lg" />
         </div>
-        <nav className="flex flex-1 flex-col items-center gap-1 overflow-y-auto px-2 py-3">
+        <nav className="bd-collapsed-nav flex flex-1 flex-col items-center gap-2 overflow-y-auto px-2 py-4">
           {visible.map((item) => {
             const isActive = location.pathname === item.href;
             return (
@@ -64,7 +64,7 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
                 key={item.href}
                 item={item}
                 onClick={() => onLinkSelect?.()}
-                className={cn('relative inline-flex items-center justify-center w-10 h-10 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700', isActive && 'bg-emerald-600 text-white')}
+                className={cn('relative inline-flex items-center justify-center w-10 h-10 rounded-xl text-slate-500 transition-colors hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-slate-700 dark:hover:text-emerald-300', isActive && 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 hover:bg-emerald-600 hover:text-white dark:hover:bg-emerald-600 dark:hover:text-white')}
                 ariaLabel={item.label}
                 title={item.label}
               >
@@ -74,7 +74,7 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
             );
           })}
         </nav>
-        <div className="flex flex-col items-center gap-1 border-t border-slate-200 dark:border-slate-700 pt-2 px-2 py-3">
+        <div className="flex flex-col items-center gap-2 border-t border-slate-200 dark:border-slate-700 px-2 py-3">
           <button type="button" className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-700" onClick={toggleTheme} aria-label="Toggle theme" title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
             {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </button>

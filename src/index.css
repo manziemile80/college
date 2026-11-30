@@ -1081,6 +1081,11 @@ img.bd-avatar-img {
   border-radius: 100% !important;
 }
 
+/* ── Collapsed sidebar: slim navigation scrollbar ── */
+.bd-collapsed-nav { scrollbar-width: thin; scrollbar-color: var(--bd-border) transparent; }
+.bd-collapsed-nav::-webkit-scrollbar { width: 4px; }
+.bd-collapsed-nav::-webkit-scrollbar-thumb { background-color: var(--bd-border); border-radius: 999px; }
+
 /* ── Settings: profile photo section ── */
 .bd-profile-photo-panel {
   padding: 1.25rem;

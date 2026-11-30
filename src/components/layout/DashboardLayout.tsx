@@ -82,7 +82,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
         <Link
           to="/settings"
-          className="hidden sm:flex items-center gap-2 mr-1 rounded-lg px-2 py-1 hover:bg-slate-100 dark:hover:bg-slate-700"
+          className="hidden sm:flex items-center gap-2 mr-1 rounded-lg px-2 py-1 no-underline hover:no-underline hover:bg-slate-100 dark:hover:bg-slate-700"
           aria-label="Manage profile"
           title="Manage profile"
         >
@@ -96,7 +96,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             <span className="text-sm font-bold text-slate-700 dark:text-slate-200">{profile?.full_name?.charAt(0)?.toUpperCase() || 'U'}</span>
           )}
           <span className="flex flex-col leading-tight">
-            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[150px]">{profile?.full_name || 'User'}</span>
+            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[150px] no-underline">{profile?.full_name || 'User'}</span>
             <span className="text-xs text-slate-500 truncate max-w-[150px]">{role ? roleBadges[role]?.label : ''}</span>
           </span>
         </Link>
