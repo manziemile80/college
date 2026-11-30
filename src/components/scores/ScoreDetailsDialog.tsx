@@ -44,7 +44,7 @@ export function ScoreDetailsDialog({
               <h5 className="modal-title fw-semibold text-main mb-0">Score Details</h5>
               <button
                 type="button"
-                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-emerald-600 text-white hover:bg-emerald-700"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
                 onClick={() => onOpenChange(false)}
                 aria-label="Close score details"
                 title="Close"
