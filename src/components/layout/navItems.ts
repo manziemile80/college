@@ -26,6 +26,7 @@ import {
   AlertTriangle,
   History,
   Coins,
+  ArrowUpRight,
 } from '@/lib/icons';
 import type { AppRole } from '@/types/database';
 import type { Permission } from '@/lib/permissions';
@@ -39,6 +40,8 @@ export interface NavItem {
   /** One of these permissions is required to see and open the module. */
   permission: Permission | Permission[];
   group: 'Overview' | 'School' | 'E-Learning' | 'Records' | 'Operations' | 'Admin';
+  /** Render as a real anchor (e.g. external site) instead of an in-app route. */
+  external?: boolean;
 }
 
 const stockRoles: AppRole[] = ['admin', 'stock_manager', 'storekeeper', 'viewer'];
@@ -46,6 +49,7 @@ const stockWriteRoles: AppRole[] = ['admin', 'stock_manager', 'storekeeper'];
 
 export const navItems: NavItem[] = [
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['admin', 'teacher', 'parent', 'student', 'viewer', 'stock_manager', 'storekeeper', 'dos', 'dod'], permission: 'dashboard.view', group: 'Overview' },
+  { label: 'Live Site', href: 'https://college-mis-beta.vercel.app/', icon: ArrowUpRight, roles: ['admin', 'teacher', 'parent', 'student', 'viewer', 'stock_manager', 'storekeeper', 'dos', 'dod'], permission: 'profile.view', group: 'Overview', external: true },
 
   { label: 'Students', href: '/students', icon: GraduationCap, roles: ['admin', 'teacher', 'viewer', 'dos', 'student', 'parent'], permission: 'students.view', group: 'School' },
   { label: 'Enrollment', href: '/enrollment', icon: UserPlus, roles: ['admin', 'teacher', 'dos'], permission: 'enrollment.view', group: 'School' },

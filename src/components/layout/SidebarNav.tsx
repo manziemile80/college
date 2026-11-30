@@ -15,6 +15,30 @@ interface SidebarNavProps {
   onCollapseToggle?: () => void;
 }
 
+/** Renders an external URL as a real anchor and an in-app route as a router Link. */
+function NavEntry({ item, className, onClick, ariaLabel, title, children }: {
+  item: NavItem;
+  className: string;
+  onClick?: () => void;
+  ariaLabel?: string;
+  title?: string;
+  children: React.ReactNode;
+}) {
+  if (item.external) {
+    return (
+      <a href={item.href} target="_blank" rel="noopener noreferrer" onClick={onClick}
+        className={className} aria-label={ariaLabel} title={title}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link to={item.href} onClick={onClick} className={className} aria-label={ariaLabel} title={title}>
+      {children}
+    </Link>
+  );
+}
+
 export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }: SidebarNavProps) {
   const { role, roles, permissions, profile, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
@@ -39,17 +63,17 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
           {visible.map((item) => {
             const isActive = location.pathname === item.href;
             return (
-              <Link
+              <NavEntry
                 key={item.href}
-                to={item.href}
+                item={item}
                 onClick={() => onLinkSelect?.()}
                 className={cn('relative inline-flex items-center justify-center w-10 h-10 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700', isActive && 'bg-emerald-600 text-white')}
-                aria-label={item.label}
+                ariaLabel={item.label}
                 title={item.label}
               >
                 <item.icon className="w-5 h-5" />
                 {isActive && <span className="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-white" />}
-              </Link>
+              </NavEntry>
             );
           })}
         </nav>
@@ -109,16 +133,16 @@ export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }
             {items.map((item) => {
               const isActive = location.pathname === item.href;
               return (
-                <Link
+                <NavEntry
                   key={item.href}
-                  to={item.href}
+                  item={item}
                   onClick={() => onLinkSelect?.()}
                   className={cn('flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700', isActive && 'bg-emerald-600 text-white hover:bg-emerald-600 dark:hover:bg-emerald-600')}
                 >
                   <item.icon className="w-5 h-5 shrink-0" />
                   <span className="flex-1 truncate">{item.label}</span>
                   {isActive && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-white" />}
-                </Link>
+                </NavEntry>
               );
             })}
           </div>

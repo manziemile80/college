@@ -103,50 +103,57 @@ export default function Login() {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-lg p-6 sm:p-8">
+            <div className="bd-login-card p-6 sm:p-8">
               <div>
                 <h2 className="text-2xl font-bold text-slate-900">Welcome back</h2>
                 <p className="mt-2 text-sm text-slate-500">Sign in to your account to continue.</p>
               </div>
 
-              <form onSubmit={handleSubmit} autoComplete="off" className="flex flex-col gap-4 mt-6">
-                <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 focus-within:ring-2 focus-within:ring-emerald-500">
-                  <Mail className="w-4 h-4 text-slate-400 shrink-0" />
-                  <input
-                    id="email"
-                    type="email"
-                    autoComplete="off"
-                    className="w-full border-0 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none bg-transparent"
-                    placeholder="you@school.edu"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
+              <form onSubmit={handleSubmit} autoComplete="off" className="bd-login-form">
+                <div className="bd-login-field">
+                  <label htmlFor="email" className="bd-login-label">Email address</label>
+                  <div className="bd-login-control">
+                    <Mail className="w-4 h-4" />
+                    <input
+                      id="email"
+                      type="email"
+                      autoComplete="username"
+                      className="bd-login-input"
+                      placeholder="you@school.edu"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <p className="bd-login-hint">Use the email address your account was created with.</p>
                 </div>
 
-                <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 focus-within:ring-2 focus-within:ring-emerald-500">
-                  <Lock className="w-4 h-4 text-slate-400 shrink-0" />
-                  <input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    className="w-full border-0 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none bg-transparent"
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                  <button
-                    type="button"
-                    className="text-slate-400 hover:text-slate-600"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
+                <div className="bd-login-field">
+                  <label htmlFor="password" className="bd-login-label">Password</label>
+                  <div className="bd-login-control">
+                    <Lock className="w-4 h-4" />
+                    <input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      className="bd-login-input"
+                      placeholder="Enter your password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                    <button
+                      type="button"
+                      className="bd-login-toggle"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
 
-                <button type="submit" className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 disabled:opacity-50" disabled={loading}>
+                <button type="submit" className="bd-login-submit" disabled={loading}>
                   {loading ? (
                     <><span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> Signing in...</>
                   ) : (
