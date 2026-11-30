@@ -35,7 +35,6 @@ export default function AcademicReports() {
   const { user, roles, can } = useAuth();
   const [scope, setScope] = useState<Scope | null>(null);
   const isStaff = roles.some((r) => r === 'admin' || r === 'dos' || r === 'teacher');
-  const isDodOnly = roles.includes('dod') && !isStaff && !roles.includes('parent') && !roles.includes('student');
   const currentYear = `${new Date().getFullYear()}`;
   const [classes, setClasses] = useState<ClassRow[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -62,11 +61,10 @@ export default function AcademicReports() {
   }, []);
 
   useEffect(() => {
-    if (isDodOnly) return;
     let cancelled = false;
     buildScope(supabase, user?.id, roles).then((s) => { if (!cancelled) setScope(s); });
     return () => { cancelled = true; };
-  }, [user?.id, roles, isDodOnly]);
+  }, [user?.id, roles]);
 
   useEffect(() => {
     if (!scope) return;
@@ -197,17 +195,6 @@ export default function AcademicReports() {
     : null;
   const top = completeFiltered[0];
   const bottom = completeFiltered[completeFiltered.length - 1];
-
-  if (isDodOnly) {
-    return (
-      <DashboardLayout>
-        <div className="card"><div className="card-body p-5 text-center">
-          <h2 className="fs-4 fw-bold text-main mb-2">403 — Forbidden</h2>
-          <p className="text-secondary mb-0">Academic marks and reports are not available to the Director of Discipline.</p>
-        </div></div>
-      </DashboardLayout>
-    );
-  }
 
   return (
     <DashboardLayout>

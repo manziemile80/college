@@ -6,15 +6,11 @@ import { useAuth } from '@/contexts/AuthContext';
 import { buildScope, type Scope } from '@/lib/scope';
 import { Class } from '@/types/database';
 import { Plus, Search, BookOpen, Users, Trash2, Pencil, ArrowUpRight } from '@/lib/icons';
-import Forbidden from './Forbidden';
 import { toast } from 'sonner';
-
-const VIEW_ROLES = ['admin', 'dos', 'teacher', 'student', 'parent', 'viewer'];
 
 export default function Classes() {
   const { user, roles, can, loading: authLoading } = useAuth();
   const [scope, setScope] = useState<Scope | null>(null);
-  const denied = roles.length > 0 && !roles.some((r) => VIEW_ROLES.includes(r));
   const isStaffRole = roles.some((r) => r === 'admin' || r === 'dos' || r === 'teacher');
   const canManage = can('classes.manage') && isStaffRole;
   const [classes, setClasses] = useState<Class[]>([]);
@@ -40,13 +36,13 @@ export default function Classes() {
   const [eligibleCount, setEligibleCount] = useState<number>(0);
 
   useEffect(() => {
-    if (authLoading || denied) return;
+    if (authLoading) return;
     let active = true;
     buildScope(supabase, user?.id, roles).then((s) => {
       if (active) setScope(s);
     });
     return () => { active = false; };
-  }, [authLoading, denied, user?.id, roles]);
+  }, [authLoading, user?.id, roles]);
 
   useEffect(() => {
     if (scope) void fetchData(scope);
@@ -182,8 +178,6 @@ export default function Classes() {
     cls.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     cls.grade_level.toLowerCase().includes(searchQuery.toLowerCase())
   );
-
-  if (denied) return <Forbidden />;
 
   return (
     <DashboardLayout>

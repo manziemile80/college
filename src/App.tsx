@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
-import { RequirePermission } from "@/components/auth/RequirePermission";
+import { RequireAuth } from "@/components/auth/RequireAuth";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import CheckMarks from "./pages/CheckMarks";
@@ -19,7 +19,6 @@ import Reports from "./pages/Reports";
 import Users from "./pages/Users";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
-import Forbidden from "./pages/Forbidden";
 import Subjects from "./pages/Subjects";
 import Marks from "./pages/Marks";
 import Attendance from "./pages/Attendance";
@@ -45,9 +44,9 @@ import Notifications from "./pages/Notifications";
 
 const queryClient = new QueryClient();
 
-/** Every protected route is gated by a database-backed permission. */
-const guard = (permission: Parameters<typeof RequirePermission>[0]['permission'], element: React.ReactNode) => (
-  <RequirePermission permission={permission}>{element}</RequirePermission>
+/** Protected routes only require a signed-in user. */
+const guard = (element: React.ReactNode) => (
+  <RequireAuth>{element}</RequireAuth>
 );
 
 const App = () => (
@@ -63,40 +62,39 @@ const App = () => (
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/check-marks" element={<CheckMarks />} />
-              <Route path="/forbidden" element={<Forbidden />} />
 
-              <Route path="/dashboard" element={guard('dashboard.view', <Dashboard />)} />
-              <Route path="/students" element={guard('students.view', <Students />)} />
-              <Route path="/classes" element={guard('classes.view', <Classes />)} />
-              <Route path="/parents" element={guard('students.manage', <Parents />)} />
-              <Route path="/scores" element={guard('scores.behavior.view', <Scores />)} />
-              <Route path="/reports" element={guard('reports.behavior.view', <Reports />)} />
-              <Route path="/subjects" element={guard('subjects.view', <Subjects />)} />
-              <Route path="/marks" element={guard(['marks.enter', 'marks.review'], <Marks />)} />
-              <Route path="/attendance" element={guard('attendance.view', <Attendance />)} />
-              <Route path="/academic-reports" element={guard('reports.academic.view', <AcademicReports />)} />
-              <Route path="/courses" element={guard('courses.view', <Courses />)} />
-              <Route path="/materials" element={guard('materials.view', <Materials />)} />
-              <Route path="/assignments" element={guard('assignments.view', <Assignments />)} />
-              <Route path="/quizzes" element={guard('quizzes.view', <Quizzes />)} />
+              <Route path="/dashboard" element={guard(<Dashboard />)} />
+              <Route path="/students" element={guard(<Students />)} />
+              <Route path="/classes" element={guard(<Classes />)} />
+              <Route path="/parents" element={guard(<Parents />)} />
+              <Route path="/scores" element={guard(<Scores />)} />
+              <Route path="/reports" element={guard(<Reports />)} />
+              <Route path="/subjects" element={guard(<Subjects />)} />
+              <Route path="/marks" element={guard(<Marks />)} />
+              <Route path="/attendance" element={guard(<Attendance />)} />
+              <Route path="/academic-reports" element={guard(<AcademicReports />)} />
+              <Route path="/courses" element={guard(<Courses />)} />
+              <Route path="/materials" element={guard(<Materials />)} />
+              <Route path="/assignments" element={guard(<Assignments />)} />
+              <Route path="/quizzes" element={guard(<Quizzes />)} />
 
-              <Route path="/stock" element={guard('stock.manage', <Stock />)} />
-              <Route path="/stock-dashboard" element={guard('stock.view', <StockDashboard />)} />
-              <Route path="/stock/in" element={guard('stock.manage', <StockIn />)} />
-              <Route path="/stock/out" element={guard('stock.manage', <StockOut />)} />
-              <Route path="/stock/batches" element={guard('stock.view', <StockBatches />)} />
-              <Route path="/stock/expiry" element={guard('stock.view', <StockExpiry />)} />
-              <Route path="/stock/alerts" element={guard('stock.view', <StockAlerts />)} />
-              <Route path="/stock/movements" element={guard('stock.view', <StockMovements />)} />
-              <Route path="/stock/reports" element={guard('stock.reports', <StockReports />)} />
-              <Route path="/stock/valuation" element={guard('stock.reports', <StockValuation />)} />
+              <Route path="/stock" element={guard(<Stock />)} />
+              <Route path="/stock-dashboard" element={guard(<StockDashboard />)} />
+              <Route path="/stock/in" element={guard(<StockIn />)} />
+              <Route path="/stock/out" element={guard(<StockOut />)} />
+              <Route path="/stock/batches" element={guard(<StockBatches />)} />
+              <Route path="/stock/expiry" element={guard(<StockExpiry />)} />
+              <Route path="/stock/alerts" element={guard(<StockAlerts />)} />
+              <Route path="/stock/movements" element={guard(<StockMovements />)} />
+              <Route path="/stock/reports" element={guard(<StockReports />)} />
+              <Route path="/stock/valuation" element={guard(<StockValuation />)} />
 
-              <Route path="/discipline" element={guard('discipline.view', <Discipline />)} />
-              <Route path="/enrollment" element={guard('enrollment.view', <EnrollmentPage />)} />
-              <Route path="/certificates" element={guard(['certificates.request', 'certificates.view', 'certificates.approve'], <Certificates />)} />
-              <Route path="/notifications" element={guard('notifications.view', <Notifications />)} />
-              <Route path="/users" element={guard('users.view', <Users />)} />
-              <Route path="/settings" element={guard('profile.view', <Settings />)} />
+              <Route path="/discipline" element={guard(<Discipline />)} />
+              <Route path="/enrollment" element={guard(<EnrollmentPage />)} />
+              <Route path="/certificates" element={guard(<Certificates />)} />
+              <Route path="/notifications" element={guard(<Notifications />)} />
+              <Route path="/users" element={guard(<Users />)} />
+              <Route path="/settings" element={guard(<Settings />)} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

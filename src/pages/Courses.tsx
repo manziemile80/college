@@ -10,7 +10,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Pencil, Trash2, BookOpen, PlayCircle, FileText, X } from '@/lib/icons';
-import Forbidden from './Forbidden';
 
 interface Course {
   id: string;
@@ -50,8 +49,6 @@ export default function Courses() {
   const [scope, setScope] = useState<Scope | null>(null);
   const isPrivileged = roles.some((r) => r === 'admin' || r === 'dos');
   const isTeacher = roles.includes('teacher');
-  const canView = isPrivileged || can('courses.view');
-  const denied = !authLoading && !canView;
   const canManage = can('courses.manage') && (isPrivileged || isTeacher);
 
   const [courses, setCourses] = useState<Course[]>([]);
@@ -69,13 +66,13 @@ export default function Courses() {
   const [lessonForm, setLessonForm] = useState({ title: '', content: '', video_url: '' });
 
   useEffect(() => {
-    if (authLoading || denied) return;
+    if (authLoading) return;
     let active = true;
     buildScope(supabase, user?.id, roles).then((s) => {
       if (active) setScope(s);
     });
     return () => { active = false; };
-  }, [authLoading, denied, user?.id, roles]);
+  }, [authLoading, user?.id, roles]);
 
   useEffect(() => {
     if (scope) void fetchAll(scope);
@@ -245,8 +242,6 @@ export default function Courses() {
     (subjectName(c.subject_id) || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
     (className(c.class_id) || '').toLowerCase().includes(searchQuery.toLowerCase())
   );
-
-  if (denied) return <Forbidden />;
 
   const courseCard = (course: Course) => (
     <div className="card h-100 d-flex flex-column">

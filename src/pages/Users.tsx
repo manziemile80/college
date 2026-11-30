@@ -548,29 +548,6 @@ export default function UsersPage() {
     }
   };
 
-  if (!isAdmin) {
-    return (
-      <DashboardLayout>
-        <div className="d-flex flex-column gap-4">
-          <PageHeader
-            eyebrow="Administration"
-            title="User Management"
-            description="Manage user accounts, role assignments and permissions."
-          />
-          <div className="card">
-            <div className="card-body d-flex flex-column align-items-center justify-content-center py-10 text-center gap-2">
-              <ShieldAlert className="fs-2 text-danger" />
-              <h3 className="fw-semibold text-main mb-0">403 — Administrator access required</h3>
-              <p className="text-secondary bd-fs-sm mb-0">
-                Only administrators can manage users, roles and permissions.
-              </p>
-            </div>
-          </div>
-        </div>
-      </DashboardLayout>
-    );
-  }
-
   return (
     <DashboardLayout>
       <div className="d-flex flex-column gap-4">
