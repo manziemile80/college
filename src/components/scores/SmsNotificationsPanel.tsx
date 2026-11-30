@@ -132,7 +132,7 @@ export function SmsNotificationsPanel({ behaviorScoreId }: SmsNotificationsPanel
             {notification.status === 'failed' && (
               <button
                 type="button"
-                className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1"
+                className="btn btn-success d-inline-flex align-items-center gap-2 px-3 fw-semibold"
                 onClick={() => handleResend(notification)}
                 disabled={resendingId === notification.id}
               >

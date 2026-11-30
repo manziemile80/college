@@ -11,22 +11,22 @@ export function SmsStatusBadge({ status, className }: SmsStatusBadgeProps) {
     sent: {
       icon: CheckCircle,
       label: 'Sent',
-      className: 'text-bg-success bg-success-subtle',
+      className: 'text-bg-success',
     },
     pending: {
       icon: Clock,
       label: 'Pending',
-      className: 'text-bg-warning bg-warning-subtle',
+      className: 'text-bg-warning text-dark',
     },
     failed: {
       icon: XCircle,
       label: 'Failed',
-      className: 'text-bg-danger bg-danger-subtle',
+      className: 'text-bg-danger',
     },
     unknown: {
       icon: AlertCircle,
       label: 'Unknown',
-      className: 'text-bg-secondary bg-secondary-subtle',
+      className: 'text-bg-secondary',
     },
   };
 
@@ -36,7 +36,7 @@ export function SmsStatusBadge({ status, className }: SmsStatusBadgeProps) {
   return (
     <span
       className={cn(
-        'badge d-inline-flex align-items-center gap-1 bd-fs-xs',
+        'badge d-inline-flex align-items-center gap-1 px-2 py-1 fs-6',
         config.className,
         className
       )}
