@@ -38,11 +38,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   if (!role) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">No Role Assigned</h2>
-          <p className="mt-2 text-slate-500">
-            Please contact an administrator to assign you a role.
-          </p>
+        <div className="flex flex-col items-center gap-3">
+          <span className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+          <p className="text-slate-500 text-sm">Loading...</p>
         </div>
       </div>
     );

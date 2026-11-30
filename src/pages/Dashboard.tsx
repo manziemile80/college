@@ -10,7 +10,6 @@ import {
   DosDashboard,
   DodDashboard,
   ViewerDashboard,
-  roleCopyFor,
 } from '@/components/dashboard/RoleDashboards';
 
 /** Most privileged first — a multi-role user sees their highest-access view. */
@@ -35,11 +34,9 @@ export default function Dashboard() {
   if (!primaryRole) {
     return (
       <div className="min-h-screen d-flex align-items-center justify-content-center bg-slate-50">
-        <div className="text-center">
-          <h2 className="fw-bold text-main mb-2">No Role Assigned</h2>
-          <p className="text-muted mb-0">
-            Please contact an administrator to assign you a role ({roleCopyFor(null)} access unavailable).
-          </p>
+        <div className="d-flex flex-column align-items-center gap-3">
+          <span className="spinner-border text-success" role="status" aria-label="Loading" />
+          <p className="text-muted bd-fs-sm mb-0">Loading...</p>
         </div>
       </div>
     );
