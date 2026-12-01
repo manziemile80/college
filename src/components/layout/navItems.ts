@@ -91,12 +91,11 @@ const allNavItems: NavItem[] = [
 ];
 
 /**
- * Teachers work only with their classes and the students they enroll. DOS
- * assigns teachers to classes/courses; everything else is hidden from teachers
- * in the sidebar. Admin/DOS override the restriction when they also hold the
- * teacher role.
+ * Teachers work only with Classes and Students. DOS assigns teachers to
+ * classes/courses; everything else is hidden from teachers in the sidebar.
+ * Admin/DOS override the restriction when they also hold the teacher role.
  */
-const teacherNavHrefs = ['/classes', '/students', '/enrollment'];
+const teacherNavHrefs = ['/classes', '/students'];
 const teacherOverrides: AppRole[] = ['admin', 'dos'];
 
 export const navItems: NavItem[] = allNavItems.map((item) =>
