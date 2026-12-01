@@ -4,7 +4,7 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { supabase } from '@/integrations/supabase/client';
 import { Student, Class, Parent, StudentParent } from '@/types/database';
-import { Plus, Search, GraduationCap, Loader2, Users, Pencil, Trash2, Eye, ArrowUp } from '@/lib/icons';
+import { Plus, Search, GraduationCap, Loader2, Users, Pencil, Trash2, Eye, ArrowUp, UserPlus } from '@/lib/icons';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { LinkParentsDialog } from '@/components/students/LinkParentsDialog';
@@ -12,6 +12,12 @@ import { LinkStudentAccountDialog } from '@/components/students/LinkStudentAccou
 import { useAuth } from '@/contexts/AuthContext';
 import { buildScope, scopedByStudents, scopedById, type Scope } from '@/lib/scope';
 import { cn } from '@/lib/utils';
+
+const currentYear = () => {
+  const now = new Date();
+  const start = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
+  return `${start}-${start + 1}`;
+};
 
 interface LinkedParent extends StudentParent {
   parent?: Parent;
@@ -30,6 +36,9 @@ export default function Students() {
   // Write actions require the DB-authoritative permission AND a record that is
   // inside the caller's scope (RLS is the final enforcement layer).
   const canManage = can('students.manage');
+  // Teachers cannot manage student records, but they enroll students into the
+  // classes DOS assigned to them.
+  const canEnroll = roles.some((r) => r === 'teacher' || r === 'admin' || r === 'dos');
   const isAdmin = role === 'admin';
   const [scope, setScope] = useState<Scope | null>(null);
   const scopeKey = `${user?.id ?? ''}|${roles.slice().sort().join(',')}`;
@@ -56,6 +65,10 @@ export default function Students() {
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
   const [accountStudent, setAccountStudent] = useState<StudentWithClass | null>(null);
   const [selectedStudent, setSelectedStudent] = useState<StudentWithClass | null>(null);
+
+  const [enrollFor, setEnrollFor] = useState<StudentWithClass | null>(null);
+  const [enrollClassId, setEnrollClassId] = useState('');
+  const [enrolling, setEnrolling] = useState(false);
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -139,6 +152,58 @@ export default function Students() {
     if (!canManage || !isInScope(student.id)) return;
     setSelectedStudent(student);
     setLinkDialogOpen(true);
+  };
+
+  const handleOpenEnrollDialog = (student: StudentWithClass) => {
+    if (!canEnroll || !isInScope(student.id)) return;
+    setEnrollFor(student);
+    setEnrollClassId(student.class_id || classes[0]?.id || '');
+  };
+
+  const handleEnrollStudent = async () => {
+    if (!enrollFor || !enrollClassId || !user) return;
+    setEnrolling(true);
+    try {
+      const academicYear = currentYear();
+      const { data: existing, error: lookupError } = await supabase
+        .from('enrollments')
+        .select('id')
+        .eq('student_id', enrollFor.id)
+        .eq('class_id', enrollClassId)
+        .eq('academic_year', academicYear)
+        .maybeSingle();
+      if (lookupError) throw lookupError;
+
+      if (existing) {
+        const { error } = await supabase
+          .from('enrollments')
+          .update({ status: 'active' })
+          .eq('id', existing.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from('enrollments').insert({
+          student_id: enrollFor.id,
+          class_id: enrollClassId,
+          academic_year: academicYear,
+          enrolled_by: user.id,
+          status: 'active',
+        });
+        if (error) throw error;
+      }
+
+      await supabase.rpc('log_audit', {
+        _action: 'enroll_student',
+        _entity: 'enrollments',
+        _details: { student_id: enrollFor.id, class_id: enrollClassId, academic_year: academicYear },
+      });
+      toast.success(`${enrollFor.first_name} ${enrollFor.last_name} enrolled`);
+      setEnrollFor(null);
+      if (scope) void fetchData(scope);
+    } catch (error: any) {
+      toast.error('Failed to enroll student', { description: error?.message });
+    } finally {
+      setEnrolling(false);
+    }
   };
 
   const handleOpenEditDialog = (student: StudentWithClass) => {
@@ -367,7 +432,7 @@ export default function Students() {
                     <th scope="col">DOB</th>
                     <th scope="col" className="text-end">Total Conduct</th>
                     <th scope="col" className="text-end">Remaining</th>
-                    {canManage && <th scope="col" className="text-end">Actions</th>}
+                    {(canManage || canEnroll) && <th scope="col" className="text-end">Actions</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -396,9 +461,16 @@ export default function Students() {
                           {student.remaining_marks ?? 100} / 100
                         </span>
                       </td>
-                      {canManage && (
+                      {(canManage || canEnroll) && (
                         <td className="text-end">
                           <div className="d-flex justify-content-end gap-1">
+                            {canEnroll && (
+                              <button className="btn btn-outline-success btn-sm d-inline-flex align-items-center gap-1" onClick={() => handleOpenEnrollDialog(student)}>
+                                <UserPlus /> Enroll
+                              </button>
+                            )}
+                            {canManage && (
+                            <>
                             <button className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1" onClick={() => handleOpenLinkDialog(student)}>
                               <Users /> Link
                             </button>
@@ -414,6 +486,8 @@ export default function Students() {
                             <button className="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1" onClick={() => handleDeleteStudent(student)}>
                               <Trash2 /> Delete
                             </button>
+                            </>
+                            )}
                           </div>
                         </td>
                       )}
@@ -436,6 +510,55 @@ export default function Students() {
               <ArrowUp className="text-success bd-fs-xs" /> In conduct review
             </span>
           </div>
+        )}
+
+        {/* ── Enroll student (teachers enroll into assigned classes) ── */}
+        {enrollFor && (
+          <>
+            <div className="bd-modal-backdrop" />
+            <div className="bd-modal show">
+              <div className="modal-dialog modal-dialog-centered">
+                <div className="modal-content">
+                  <div className="modal-header d-flex justify-content-between align-items-center border-bottom border-secondary-subtle py-3">
+                    <h5 className="modal-title fw-semibold text-main mb-0">Enroll student — {enrollFor.first_name} {enrollFor.last_name}</h5>
+                    <button type="button" className="btn-close" onClick={() => setEnrollFor(null)} aria-label="Close" />
+                  </div>
+                  <div className="modal-body d-flex flex-column gap-2">
+                    <p className="text-muted bd-fs-sm mb-1">
+                      Choose one of your assigned classes. Academic year: {currentYear()}.
+                    </p>
+                    {classes.length === 0 ? (
+                      <p className="text-danger bd-fs-sm mb-0">
+                        No classes are assigned to you yet. Ask the DOS to assign you to a class first.
+                      </p>
+                    ) : (
+                      <select
+                        className="form-select"
+                        value={enrollClassId}
+                        onChange={(e) => setEnrollClassId(e.target.value)}
+                      >
+                        <option value="">Select a class…</option>
+                        {classes.map((c) => (
+                          <option key={c.id} value={c.id}>{c.name} — {c.grade_level}</option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                  <div className="modal-footer">
+                    <button type="button" className="btn btn-outline-secondary" onClick={() => setEnrollFor(null)}>Cancel</button>
+                    <button
+                      type="button"
+                      className="btn btn-success"
+                      disabled={enrolling || !enrollClassId}
+                      onClick={handleEnrollStudent}
+                    >
+                      {enrolling ? <><Loader2 className="me-1" /> Saving…</> : <><UserPlus className="me-1" /> Enroll</>}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
         )}
 
         {/* ── Add Student modal ── */}
