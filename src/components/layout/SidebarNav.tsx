@@ -39,15 +39,20 @@ function NavEntry({ item, className, onClick, ariaLabel, title, children }: {
 }
 
 export function SidebarNav({ collapsed = false, onLinkSelect, onCollapseToggle }: SidebarNavProps) {
-  const { role, permissions, signOut } = useAuth();
+  const { role, roles, permissions, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
 
   // Navigation is permission-driven; role lists remain only as a fallback.
-  const visible = navItems.filter((item) =>
-    hasAnyPermission(permissions, Array.isArray(item.permission) ? item.permission : [item.permission])
-    || (!permissions.length && !!role && item.roles.includes(role)),
-  );
+  const visible = navItems.filter((item) => {
+    const hidden = item.hiddenRoles?.some((r) => roles.includes(r))
+      && !item.showRoles?.some((r) => roles.includes(r));
+    if (hidden) return false;
+    return (
+      hasAnyPermission(permissions, Array.isArray(item.permission) ? item.permission : [item.permission])
+      || (!permissions.length && !!role && item.roles.includes(role))
+    );
+  });
   /* ── Collapsed (icon-only) sidebar ── */
   if (collapsed) {
     return (

@@ -50,7 +50,8 @@ const teacher: Permission[] = [
   'reports.academic.view', 'reports.academic.generate',
   'reports.class.view', 'reports.behavior.view', 'results.annual.view',
   'discipline.view', 'scores.behavior.view', 'scores.behavior.manage',
-  'courses.view', 'courses.manage', 'materials.view', 'materials.manage',
+  // Courses are created by DOS only; teachers may view them but not manage them.
+  'courses.view', 'materials.view', 'materials.manage',
   'assignments.view', 'assignments.manage', 'quizzes.view', 'quizzes.manage',
   'teacher.feedback.view', 'announcements.view', 'notifications.view',
 ];

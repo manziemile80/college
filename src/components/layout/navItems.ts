@@ -39,6 +39,10 @@ export interface NavItem {
   roles: AppRole[];
   /** One of these permissions is required to see and open the module. */
   permission: Permission | Permission[];
+  /** Roles that must not see this item unless they also hold an override role. */
+  hiddenRoles?: AppRole[];
+  /** Roles that override hiddenRoles (e.g. admin/DOS who manage courses). */
+  showRoles?: AppRole[];
   group: 'Overview' | 'School' | 'E-Learning' | 'Records' | 'Operations' | 'Admin';
   /** Render as a real anchor (e.g. external site) instead of an in-app route. */
   external?: boolean;
@@ -47,7 +51,7 @@ export interface NavItem {
 const stockRoles: AppRole[] = ['admin', 'stock_manager', 'storekeeper', 'viewer'];
 const stockWriteRoles: AppRole[] = ['admin', 'stock_manager', 'storekeeper'];
 
-export const navItems: NavItem[] = [
+const allNavItems: NavItem[] = [
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['admin', 'teacher', 'parent', 'student', 'viewer', 'stock_manager', 'storekeeper', 'dos', 'dod'], permission: 'dashboard.view', group: 'Overview' },
   { label: 'Live Site', href: 'https://college-mis-beta.vercel.app/', icon: ArrowUpRight, roles: ['admin', 'teacher', 'parent', 'student', 'viewer', 'stock_manager', 'storekeeper', 'dos', 'dod'], permission: 'profile.view', group: 'Overview', external: true },
 
@@ -57,7 +61,7 @@ export const navItems: NavItem[] = [
   { label: 'Subjects', href: '/subjects', icon: Library, roles: ['admin', 'teacher', 'viewer', 'dos'], permission: 'subjects.view', group: 'School' },
   { label: 'Parents', href: '/parents', icon: UserCheck, roles: ['admin', 'dos'], permission: 'students.manage', group: 'School' },
 
-  { label: 'Courses', href: '/courses', icon: NotebookPen, roles: ['admin', 'teacher', 'parent', 'student'], permission: 'courses.view', group: 'E-Learning' },
+  { label: 'Courses', href: '/courses', icon: NotebookPen, roles: ['admin', 'dos', 'parent', 'student'], permission: 'courses.view', hiddenRoles: ['teacher'], showRoles: ['admin', 'dos'], group: 'E-Learning' },
   { label: 'Materials', href: '/materials', icon: FolderOpen, roles: ['admin', 'teacher', 'parent', 'student'], permission: 'materials.view', group: 'E-Learning' },
   { label: 'Assignments', href: '/assignments', icon: ClipboardList, roles: ['admin', 'teacher', 'parent', 'student'], permission: 'assignments.view', group: 'E-Learning' },
   { label: 'Quizzes', href: '/quizzes', icon: HelpCircle, roles: ['admin', 'teacher', 'parent', 'student'], permission: 'quizzes.view', group: 'E-Learning' },
@@ -85,6 +89,25 @@ export const navItems: NavItem[] = [
   { label: 'Settings', href: '/settings', icon: Settings, roles: ['admin', 'teacher', 'parent', 'student', 'viewer', 'stock_manager', 'storekeeper', 'dos', 'dod'], permission: 'profile.view', group: 'Overview' },
   { label: 'Notifications', href: '/notifications', icon: Bell, roles: ['admin', 'teacher', 'parent', 'student', 'viewer', 'stock_manager', 'storekeeper', 'dos', 'dod'], permission: 'notifications.view', group: 'Overview' },
 ];
+
+/**
+ * Teachers work only with their classes and the students they enroll. DOS
+ * assigns teachers to classes/courses; everything else is hidden from teachers
+ * in the sidebar. Admin/DOS override the restriction when they also hold the
+ * teacher role.
+ */
+const teacherNavHrefs = ['/classes', '/students', '/enrollment'];
+const teacherOverrides: AppRole[] = ['admin', 'dos'];
+
+export const navItems: NavItem[] = allNavItems.map((item) =>
+  teacherNavHrefs.includes(item.href)
+    ? item
+    : {
+        ...item,
+        hiddenRoles: [...new Set([...(item.hiddenRoles ?? []), 'teacher' as AppRole])],
+        showRoles: [...new Set([...(item.showRoles ?? []), ...teacherOverrides])],
+      },
+);
 
 export const roleBadges: Record<AppRole, { label: string; className: string }> = {
   admin: { label: 'Administrator', className: 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800' },
