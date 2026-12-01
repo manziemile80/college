@@ -116,7 +116,7 @@ export default function UsersPage() {
   const [newEmail, setNewEmail] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [newFullName, setNewFullName] = useState('');
-  const [newRoles, setNewRoles] = useState<AppRole[]>(['viewer']);
+  const [newRoles, setNewRoles] = useState<AppRole[]>([]);
   const [creating, setCreating] = useState(false);
   const [rolesUser, setRolesUser] = useState<UserWithRoles | null>(null);
   const [roleSelection, setRoleSelection] = useState<AppRole[]>([]);
@@ -354,6 +354,14 @@ export default function UsersPage() {
         .eq('user_id', userId);
       if (profileError) throw profileError;
 
+      // The signup trigger assigns a default role (viewer, or teacher on older
+      // projects). Remove it so the new account has only the roles selected here.
+      const { error: clearRolesError } = await supabase
+        .from('user_roles')
+        .delete()
+        .eq('user_id', userId);
+      if (clearRolesError) throw clearRolesError;
+
       if (newRoles.length > 0) {
         const { error: roleError } = await supabase.from('user_roles').insert(
           newRoles.map((role) => ({ user_id: userId, role })),
@@ -372,7 +380,7 @@ export default function UsersPage() {
       setNewEmail('');
       setNewPassword('');
       setNewFullName('');
-      setNewRoles(['viewer']);
+      setNewRoles([]);
       await fetchUsers();
     } catch (error: any) {
       toast.error('Failed to create user', { description: error?.message });
@@ -1037,7 +1045,9 @@ export default function UsersPage() {
                       ))}
                     </div>
                     <p className="text-muted bd-fs-sm mt-2 mb-0">
-                      New accounts always receive the viewer role from the signup trigger unless other roles are selected.
+                      {newRoles.length === 0
+                        ? 'No roles selected — this account will have no access until roles are assigned.'
+                        : `${newRoles.length} role${newRoles.length === 1 ? '' : 's'} selected — only these will be assigned (signup defaults are removed).`}
                     </p>
                   </div>
                 </div>
