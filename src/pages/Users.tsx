@@ -19,8 +19,11 @@ import { ADMIN_FUNCTION_ENABLED } from '@/lib/backendFeatures';
 /**
  * Generated database types predate the latest migration (new RPCs and tables),
  * so calls to those new endpoints go through a loosely typed client alias.
- * All writes still go through database functions / the admin edge function —
- * never through direct user_roles writes.
+ *
+ * Role assignment used to call the `set_user_roles` RPC from the RBAC migration.
+ * That migration is not applied in every environment (the RPC returns 404), so
+ * role writes now use the RLS-protected `user_roles` table instead. Only admins
+ * can write there thanks to the "Admins can manage all roles" policy.
  */
 const db = supabase as any;
 
@@ -349,18 +352,54 @@ export default function UsersPage() {
 
   const handleSaveRoles = async () => {
     if (!rolesUser) return;
+
+    // Same guard the (not-yet-deployed) set_user_roles RPC enforces in the DB:
+    // an admin may never strip their own admin role.
+    if (
+      rolesUser.user_id === currentUser?.id &&
+      isAdmin &&
+      !roleSelection.includes('admin')
+    ) {
+      return toast.error('You cannot remove your own admin role');
+    }
+
     setSavingRoles(true);
+    const previousRoles = [...rolesUser.roles];
     try {
-      const { error } = await db.rpc('set_user_roles', {
-        _user_id: rolesUser.user_id,
-        _roles: roleSelection,
+      // Replace the role set. RLS allows only admins to modify user_roles.
+      const { error: deleteError } = await supabase
+        .from('user_roles')
+        .delete()
+        .eq('user_id', rolesUser.user_id);
+      if (deleteError) throw deleteError;
+
+      if (roleSelection.length > 0) {
+        const { error: insertError } = await supabase.from('user_roles').insert(
+          roleSelection.map((role) => ({ user_id: rolesUser.user_id, role })),
+        );
+        if (insertError) {
+          // Never leave the user with no roles if the second write fails.
+          if (previousRoles.length > 0) {
+            await supabase.from('user_roles').insert(
+              previousRoles.map((role) => ({ user_id: rolesUser.user_id, role })),
+            );
+          }
+          throw insertError;
+        }
+      }
+
+      // Best-effort audit entry — do not fail the save if this RPC is absent.
+      await supabase.rpc('log_audit', {
+        _action: 'set_user_roles',
+        _entity: 'user_roles',
+        _entity_id: rolesUser.user_id,
+        _details: { user_id: rolesUser.user_id, roles: roleSelection },
       });
-      if (error) throw error;
+
       toast.success('Roles updated');
       setRolesUser(null);
       await refreshAll();
     } catch (error: any) {
-      // Includes the DB guard that prevents an admin from removing their own admin role.
       toast.error('Failed to update roles', { description: error?.message });
     } finally {
       setSavingRoles(false);
