@@ -14,18 +14,39 @@ import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { DEFAULT_ROLE_PERMISSIONS, PERMISSIONS } from '@/lib/permissions';
-import { ADMIN_FUNCTION_ENABLED } from '@/lib/backendFeatures';
 
 /**
  * Generated database types predate the latest migration (new RPCs and tables),
  * so calls to those new endpoints go through a loosely typed client alias.
  *
- * Role assignment used to call the `set_user_roles` RPC from the RBAC migration.
- * That migration is not applied in every environment (the RPC returns 404), so
- * role writes now use the RLS-protected `user_roles` table instead. Only admins
- * can write there thanks to the "Admins can manage all roles" policy.
+ * All user-management actions are performed with the Supabase client against
+ * tables protected by the existing admin RLS policies — no SQL migrations and
+ * no service-role edge function are required.
  */
 const db = supabase as any;
+
+/** Where the roles of temporarily deactivated users are kept for restoration. */
+const INACTIVE_ROLES_KEY = 'bd_inactive_user_roles';
+
+function readInactiveRoles(): Record<string, AppRole[]> {
+  try {
+    return JSON.parse(localStorage.getItem(INACTIVE_ROLES_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function writeInactiveRoles(value: Record<string, AppRole[]>) {
+  localStorage.setItem(INACTIVE_ROLES_KEY, JSON.stringify(value));
+}
+
+/** Strong temporary password for admin-created users; they reset it via email. */
+function generateTempPassword(): string {
+  const bytes = new Uint8Array(20);
+  crypto.getRandomValues(bytes);
+  const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!@#$%^&*';
+  return Array.from(bytes, (b) => chars[b % chars.length]).join('');
+}
 
 const ALL_ROLES: AppRole[] = [
   'admin', 'teacher', 'parent', 'student', 'stock_manager', 'storekeeper', 'dos', 'dod', 'viewer',
@@ -67,28 +88,6 @@ const roleMeta: Record<AppRole, { label: string; icon: React.ComponentType<any>;
   viewer: { label: 'Viewer (read-only)', icon: Shield, chip: 'bd-role-chip bd-role-viewer' },
 };
 
-/** Invoke the admin-only edge function and surface the backend error message. */
-async function invokeAdmin<T = any>(body: Record<string, unknown>): Promise<T> {
-  if (!ADMIN_FUNCTION_ENABLED) {
-    throw new Error('User management service is not available yet. Deploy the admin-user-management edge function.');
-  }
-  const { data, error } = await supabase.functions.invoke('admin-user-management', { body });
-  if (error) {
-    let message = error.message;
-    try {
-      const context = (error as any).context;
-      if (context && typeof context.json === 'function') {
-        const payload = await context.json();
-        if (payload?.error) message = String(payload.error);
-      }
-    } catch {
-      // Keep the original transport error if the body is unreadable.
-    }
-    throw new Error(message);
-  }
-  return data as T;
-}
-
 export default function UsersPage() {
   const { user: currentUser, roles: myRoles, refreshProfile } = useAuth();
   const isAdmin = myRoles.includes('admin');
@@ -123,7 +122,6 @@ export default function UsersPage() {
   const [roleSelection, setRoleSelection] = useState<AppRole[]>([]);
   const [savingRoles, setSavingRoles] = useState(false);
   const [resetUser, setResetUser] = useState<UserWithRoles | null>(null);
-  const [resetLink, setResetLink] = useState('');
   const [resetting, setResetting] = useState(false);
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
 
@@ -166,13 +164,13 @@ export default function UsersPage() {
       ((allUserRoles || []) as { user_id: string; role: AppRole }[]).forEach((r) => {
         rolesByUser.set(r.user_id, [...(rolesByUser.get(r.user_id) || []), r.role]);
       });
-      const activeByUser = new Map<string, boolean>();
+      const inactiveRoles = readInactiveRoles();
 
       setUsers(
         (profiles || []).map((profile: Profile) => ({
           ...profile,
           roles: rolesByUser.get(profile.user_id) || [],
-          active: activeByUser.has(profile.user_id) ? activeByUser.get(profile.user_id)! : null,
+          active: !inactiveRoles[profile.user_id],
         })),
       );
       setStudentAccounts((studentRows || []) as Student[]);
@@ -299,12 +297,14 @@ export default function UsersPage() {
     if (!editName.trim()) return toast.error('Full name is required');
     setSavingEdit(true);
     try {
-      await invokeAdmin({
-        action: 'update_user',
-        user_id: editUser.user_id,
-        full_name: editName.trim(),
-        phone: editPhone.trim() || null,
-      });
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          full_name: editName.trim(),
+          phone: editPhone.trim() || null,
+        })
+        .eq('user_id', editUser.user_id);
+      if (error) throw error;
       toast.success('User updated');
       setEditUser(null);
       await refreshAll();
@@ -324,14 +324,50 @@ export default function UsersPage() {
     }
     setCreating(true);
     try {
-      await invokeAdmin({
-        action: 'create_user',
-        email: newEmail.trim(),
-        password: newPassword || undefined,
-        full_name: newFullName.trim(),
-        roles: newRoles,
+      const email = newEmail.trim();
+      const fullName = newFullName.trim();
+      const password = newPassword || generateTempPassword();
+
+      // signUp signs the new user in when email confirmation is off — keep the
+      // admin session so role/profile writes stay authorized.
+      const { data: sessionData } = await supabase.auth.getSession();
+      const adminSession = sessionData.session;
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: fullName } },
       });
-      toast.success('User created');
+      if (error) throw error;
+      const userId = data.user?.id;
+      if (!userId) throw new Error('Supabase did not return a new user id');
+
+      if (adminSession) {
+        await supabase.auth.setSession({
+          access_token: adminSession.access_token,
+          refresh_token: adminSession.refresh_token,
+        });
+      }
+
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .update({ full_name: fullName, email })
+        .eq('user_id', userId);
+      if (profileError) throw profileError;
+
+      if (newRoles.length > 0) {
+        const { error: roleError } = await supabase.from('user_roles').insert(
+          newRoles.map((role) => ({ user_id: userId, role })),
+        );
+        if (roleError) throw roleError;
+      }
+
+      // With a generated password, email the user a reset link to set their own.
+      if (!newPassword) {
+        const { error: inviteError } = await supabase.auth.resetPasswordForEmail(email);
+        if (inviteError) console.warn('Could not send invite email:', inviteError.message);
+      }
+
+      toast.success(newPassword ? 'User created' : 'User created — invite email sent');
       setCreateOpen(false);
       setNewEmail('');
       setNewPassword('');
@@ -408,15 +444,26 @@ export default function UsersPage() {
 
   const handleToggleActive = async (u: UserWithRoles) => {
     if (u.user_id === currentUser?.id) return toast.error('You cannot change your own account status');
-    const nextActive = u.active === false;
+    const activating = u.active === false;
     setBusyUserId(u.user_id);
     try {
-      await invokeAdmin({
-        action: 'update_user',
-        user_id: u.user_id,
-        active: nextActive,
-      });
-      toast.success(nextActive ? 'Account activated' : 'Account deactivated');
+      const inactive = readInactiveRoles();
+      if (activating) {
+        // Restore the roles the user had before deactivation.
+        const roles: AppRole[] = inactive[u.user_id]?.length ? inactive[u.user_id] : ['viewer'];
+        const { error } = await supabase.from('user_roles').insert(
+          roles.map((role) => ({ user_id: u.user_id, role })),
+        );
+        if (error) throw error;
+        delete inactive[u.user_id];
+      } else {
+        // Remember the roles, then revoke them all so the account has no access.
+        inactive[u.user_id] = u.roles.length ? u.roles : ['viewer'];
+        const { error } = await supabase.from('user_roles').delete().eq('user_id', u.user_id);
+        if (error) throw error;
+      }
+      writeInactiveRoles(inactive);
+      toast.success(activating ? 'Account activated' : 'Account deactivated');
       await fetchUsers();
     } catch (error: any) {
       toast.error('Failed to change account status', { description: error?.message });
@@ -426,42 +473,45 @@ export default function UsersPage() {
   };
 
   const handleResetPassword = async (u: UserWithRoles) => {
+    if (!u.email) return toast.error('This user has no email address');
     setResetting(true);
     try {
-      const result = await invokeAdmin<{ action_link?: string }>({
-        action: 'reset_password',
-        user_id: u.user_id,
-      });
-      if (!result?.action_link) throw new Error('No reset link was returned');
+      const { error } = await supabase.auth.resetPasswordForEmail(u.email);
+      if (error) throw error;
       setResetUser(u);
-      setResetLink(result.action_link);
-      toast.success('Password reset link generated');
+      toast.success('Password reset email sent');
     } catch (error: any) {
-      toast.error('Failed to generate reset link', { description: error?.message });
+      toast.error('Failed to send reset email', { description: error?.message });
     } finally {
       setResetting(false);
     }
   };
 
-  const copyResetLink = async () => {
-    try {
-      await navigator.clipboard.writeText(resetLink);
-      toast.success('Reset link copied to clipboard');
-    } catch {
-      toast.error('Could not copy automatically — select and copy the link manually');
-    }
-  };
-
   const handleDeleteUser = async (u: UserWithRoles) => {
     if (u.user_id === currentUser?.id) return toast.error('You cannot delete your own account');
-    if (!confirm(`Delete user "${u.full_name || u.email}"? This permanently removes their account.`)) return;
+    if (!confirm(`Remove user "${u.full_name || u.email}"? Their profile and roles will be deleted.`)) return;
     setBusyUserId(u.user_id);
     try {
-      await invokeAdmin({ action: 'delete_user', user_id: u.user_id });
-      toast.success('User deleted');
+      const { error: rolesError } = await supabase
+        .from('user_roles')
+        .delete()
+        .eq('user_id', u.user_id);
+      if (rolesError) throw rolesError;
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .delete()
+        .eq('user_id', u.user_id);
+      if (profileError) throw profileError;
+
+      const inactive = readInactiveRoles();
+      if (inactive[u.user_id]) {
+        delete inactive[u.user_id];
+        writeInactiveRoles(inactive);
+      }
+      toast.success('User removed');
       await fetchUsers();
     } catch (error: any) {
-      toast.error('Failed to delete user', { description: error?.message });
+      toast.error('Failed to remove user', { description: error?.message });
     } finally {
       setBusyUserId(null);
     }
@@ -1051,7 +1101,7 @@ export default function UsersPage() {
         </>
       )}
 
-      {/* ── Password reset link ── */}
+      {/* ── Password reset confirmation ── */}
       {resetUser && (
         <>
           <div className="bd-modal-backdrop" />
@@ -1059,22 +1109,16 @@ export default function UsersPage() {
             <div className="modal-dialog modal-dialog-centered">
               <div className="modal-content">
                 <div className="modal-header d-flex justify-content-between align-items-center border-bottom border-secondary-subtle py-3">
-                  <h5 className="modal-title fw-semibold text-main mb-0">Reset link — {resetUser.full_name || resetUser.email}</h5>
-                  <button type="button" className="btn-close" onClick={() => { setResetUser(null); setResetLink(''); }} aria-label="Close" />
+                  <h5 className="modal-title fw-semibold text-main mb-0">Reset password — {resetUser.full_name || resetUser.email}</h5>
+                  <button type="button" className="btn-close" onClick={() => setResetUser(null)} aria-label="Close" />
                 </div>
-                <div className="modal-body d-flex flex-column gap-3">
+                <div className="modal-body">
                   <p className="text-muted bd-fs-sm mb-0">
-                    Send this one-time link to the user. It expires according to your auth settings.
+                    A password reset link was sent to <strong>{resetUser.email}</strong>. Ask the user to check their inbox and follow the link.
                   </p>
-                  <div className="input-group">
-                    <input className="form-control bd-fs-sm" readOnly value={resetLink} onFocus={(e) => e.target.select()} />
-                    <button type="button" className="btn btn-outline-primary" onClick={copyResetLink}>
-                      <Check /> Copy
-                    </button>
-                  </div>
                 </div>
                 <div className="modal-footer">
-                  <button type="button" className="btn btn-outline-secondary" onClick={() => { setResetUser(null); setResetLink(''); }}>
+                  <button type="button" className="btn btn-outline-secondary" onClick={() => setResetUser(null)}>
                     <X /> Close
                   </button>
                 </div>
