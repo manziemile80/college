@@ -49,7 +49,7 @@ export default function Courses() {
   const [scope, setScope] = useState<Scope | null>(null);
   const isPrivileged = roles.some((r) => r === 'admin' || r === 'dos');
   const isTeacher = roles.includes('teacher');
-  const canManage = can('courses.manage') && (isPrivileged || isTeacher);
+  const canManage = can('courses.manage') && isPrivileged;
 
   const [courses, setCourses] = useState<Course[]>([]);
   const [subjects, setSubjects] = useState<{ id: string; name: string }[]>([]);
@@ -422,14 +422,14 @@ export default function Courses() {
                               </a>
                             )}
                           </div>
-                          {isStaff && (
+                          {canEditCourse(lessonCourse) && (
                             <button type="button" className="btn btn-outline-danger btn-sm d-inline-flex align-items-center" aria-label="Delete lesson" onClick={() => deleteLesson(lesson.id)}><X /></button>
                           )}
                         </div>
                       </div>
                     ))}
                   </div>
-                  {isStaff && (
+                  {canEditCourse(lessonCourse) && (
                     <div className="d-flex flex-column gap-2 rounded-3 border border-dashed border-secondary-subtle p-3">
                       <p className="d-flex align-items-center gap-2 fw-semibold text-main mb-0"><FileText className="text-success" /> Add a lesson</p>
                       <input className="form-control" placeholder="Lesson title" maxLength={150} value={lessonForm.title} onChange={(e) => setLessonForm({ ...lessonForm, title: e.target.value })} />

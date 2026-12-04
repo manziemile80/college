@@ -104,7 +104,7 @@ export default function Classes() {
       toast.success('Class created successfully');
       setIsAddDialogOpen(false);
       resetForm();
-      fetchData();
+      if (scope) void fetchData(scope);
     } catch (error: any) {
       toast.error('Failed to create class', { description: error.message });
     } finally {
@@ -124,7 +124,7 @@ export default function Classes() {
     const { error } = await supabase.from('classes').delete().eq('id', cls.id);
     if (error) return toast.error('Failed to delete', { description: error.message });
     toast.success('Class deleted');
-    fetchData();
+    if (scope) void fetchData(scope);
   };
 
   const openEdit = (cls: Class) => {
@@ -143,7 +143,7 @@ export default function Classes() {
     if (error) return toast.error('Failed to update', { description: error.message });
     toast.success('Class updated');
     setEditing(null);
-    fetchData();
+    if (scope) void fetchData(scope);
   };
 
   useEffect(() => {
@@ -171,7 +171,7 @@ export default function Classes() {
     toast.success(`Promoted ${count ?? eligibleCount} student(s)`);
     setPromoteOpen(false);
     setFromClass(''); setToClass('');
-    fetchData();
+    if (scope) void fetchData(scope);
   };
 
   const filteredClasses = classes.filter((cls) =>

@@ -66,6 +66,7 @@ export const roleCopy: Record<AppRole, string> = {
   parent: 'Parent',
   student: 'Student',
   stock_manager: 'Stock Manager',
+  storekeeper: 'Storekeeper',
   dos: 'Director of Studies',
   dod: 'Director of Discipline',
   viewer: 'Viewer',
@@ -1217,7 +1218,7 @@ interface DosData {
   annualAvailable: number;
   annualPending: number;
   certificatesPending: number;
-  recentMarks: Array<{ id: string; teacher: string; student: string; subject: string; total: string }>;
+  recentMarks: Array<{ id: string; teacher: string; student: string; subject: string; term: string; total: string }>;
   recentCertificates: RecordItem[];
 }
 
@@ -1306,6 +1307,7 @@ export function DosDashboard() {
         teacher: teacherNames.get(m.teacher_id) || 'Teacher',
         student: studentNames.get(m.student_id) || 'Student',
         subject: subjectNames.get(m.subject_id) || 'Subject',
+        term: TERM_LABEL[m.term] || m.term || '—',
         total: displayMark(markTotal(m as MarkRecord)),
       })),
       recentCertificates: certRows.map((request: any) => ({
@@ -1371,11 +1373,11 @@ export function DosDashboard() {
           <RecordPanel
             title="Recent teacher activity"
             emptyText="No marks have been entered recently."
-            action={<ViewAll to="/marks" />}
+            action={<ViewAll to="/marks-review" />}
             items={values.recentMarks.map((mark) => ({
               id: mark.id,
               title: `${mark.teacher} · ${mark.student}`,
-              subtitle: `${mark.subject} · ${TERM_LABEL[mark.term] || mark.term}`,
+              subtitle: `${mark.subject} · ${mark.term}`,
               trailing: mark.total,
             }))}
           />
@@ -1393,7 +1395,7 @@ export function DosDashboard() {
 
       <QuickActions
         actions={[
-          { to: '/marks', icon: Pencil, title: 'Review marks', desc: 'Check and publish marks', permission: 'marks.review', count: values.missingMarks, countUnit: 'missing', tone: 'warning' },
+          { to: '/marks-review', icon: Pencil, title: 'Review marks', desc: 'Approve, return or publish submitted marks', permission: 'marks.review', count: values.missingMarks, countUnit: 'missing', tone: 'warning' },
           { to: '/classes', icon: BookOpen, title: 'Classes', desc: 'Classes and assignments', permission: 'classes.view', count: values.classes, countUnit: 'classes', tone: 'muted' },
           { to: '/subjects', icon: Library, title: 'Subjects', desc: 'Subject catalogue', permission: 'subjects.view', count: values.subjects, countUnit: 'subjects' },
           { to: '/enrollment', icon: UserPlus, title: 'Enrollment', desc: 'Class enrollments', permission: 'enrollment.view' },

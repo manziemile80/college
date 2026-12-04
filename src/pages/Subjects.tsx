@@ -23,6 +23,7 @@ export default function Subjects() {
   const [scope, setScope] = useState<Scope | null>(null);
   const isDos = roles.includes('dos');
   const canManage = can('subjects.manage') && (isDos || roles.includes('admin'));
+  const canAssign = can('teacher.assign') && (isDos || roles.includes('admin'));
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [classes, setClasses] = useState<ClassRow[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
@@ -116,7 +117,7 @@ export default function Subjects() {
   };
 
   const assignTeacher = async () => {
-    if (!canManage) return toast.error('Only the Director of Studies can assign teachers');
+    if (!canAssign) return toast.error('Only the Director of Studies can assign teachers');
     const { class_id, subject_id, teacher_id, academic_year } = assignForm;
     if (!class_id || !subject_id || !teacher_id) return toast.error('Choose a class, subject and teacher');
     setSaving(true);
@@ -132,7 +133,7 @@ export default function Subjects() {
   };
 
   const unassignTeacher = async (id: string) => {
-    if (!canManage) return toast.error('Only the Director of Studies can change assignments');
+    if (!canAssign) return toast.error('Only the Director of Studies can change assignments');
     const { error } = await supabase.from('class_subjects').update({ teacher_id: null }).eq('id', id);
     if (error) return toast.error(error.message);
     toast.success('Teacher unassigned');
@@ -157,7 +158,7 @@ export default function Subjects() {
           ) : undefined}
         />
 
-        {canManage && (
+        {canAssign && (
           <div className="card">
             <div className="card-header py-3">
               <h5 className="mb-0 fw-semibold text-main d-flex align-items-center gap-2"><UserCheck className="text-success" /> Assign Teachers to Class Subjects</h5>

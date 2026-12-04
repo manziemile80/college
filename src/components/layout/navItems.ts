@@ -10,6 +10,7 @@ import {
   BookOpen,
   FileText,
   CalendarCheck,
+  CheckCircle,
   Pencil,
   Library,
   FolderOpen,
@@ -61,14 +62,15 @@ const allNavItems: NavItem[] = [
   { label: 'Subjects', href: '/subjects', icon: Library, roles: ['admin', 'teacher', 'viewer', 'dos'], permission: 'subjects.view', group: 'School' },
   { label: 'Parents', href: '/parents', icon: UserCheck, roles: ['admin', 'dos'], permission: 'students.manage', group: 'School' },
 
-  { label: 'Courses', href: '/courses', icon: NotebookPen, roles: ['admin', 'dos', 'parent', 'student'], permission: 'courses.view', hiddenRoles: ['teacher'], showRoles: ['admin', 'dos'], group: 'E-Learning' },
+  { label: 'Courses', href: '/courses', icon: NotebookPen, roles: ['admin', 'teacher', 'dos', 'parent', 'student'], permission: 'courses.view', group: 'E-Learning' },
   { label: 'Materials', href: '/materials', icon: FolderOpen, roles: ['admin', 'teacher', 'parent', 'student'], permission: 'materials.view', group: 'E-Learning' },
   { label: 'Assignments', href: '/assignments', icon: ClipboardList, roles: ['admin', 'teacher', 'parent', 'student'], permission: 'assignments.view', group: 'E-Learning' },
   { label: 'Quizzes', href: '/quizzes', icon: HelpCircle, roles: ['admin', 'teacher', 'parent', 'student'], permission: 'quizzes.view', group: 'E-Learning' },
 
   { label: 'Behavior Scores', href: '/scores', icon: ClipboardList, roles: ['admin', 'teacher', 'parent', 'student', 'dos', 'dod'], permission: 'scores.behavior.view', group: 'Records' },
   { label: 'Discipline', href: '/discipline', icon: Gavel, roles: ['admin', 'teacher', 'dod', 'parent', 'student', 'dos'], permission: 'discipline.view', group: 'Records' },
-  { label: 'Marks Entry', href: '/marks', icon: Pencil, roles: ['admin', 'teacher', 'dos'], permission: ['marks.enter', 'marks.review'], group: 'Records' },
+  { label: 'Marks Entry', href: '/marks', icon: Pencil, roles: ['admin', 'teacher'], permission: 'marks.enter', group: 'Records' },
+  { label: 'Marks Review', href: '/marks-review', icon: CheckCircle, roles: ['admin', 'dos'], permission: 'marks.review', group: 'Records' },
   { label: 'Attendance', href: '/attendance', icon: CalendarCheck, roles: ['admin', 'teacher', 'parent', 'student', 'dos'], permission: 'attendance.view', group: 'Records' },
   { label: 'Academic Reports', href: '/academic-reports', icon: FileText, roles: ['admin', 'teacher', 'parent', 'student', 'dos'], permission: 'reports.academic.view', group: 'Records' },
   { label: 'Reports', href: '/reports', icon: BarChart3, roles: ['admin', 'teacher', 'parent', 'viewer', 'dos'], permission: 'reports.behavior.view', group: 'Records' },
@@ -90,23 +92,8 @@ const allNavItems: NavItem[] = [
   { label: 'Notifications', href: '/notifications', icon: Bell, roles: ['admin', 'teacher', 'parent', 'student', 'viewer', 'stock_manager', 'storekeeper', 'dos', 'dod'], permission: 'notifications.view', group: 'Overview' },
 ];
 
-/**
- * Teachers work only with Classes and Students. DOS assigns teachers to
- * classes/courses; everything else is hidden from teachers in the sidebar.
- * Admin/DOS override the restriction when they also hold the teacher role.
- */
-const teacherNavHrefs = ['/classes', '/students'];
-const teacherOverrides: AppRole[] = ['admin', 'dos'];
-
-export const navItems: NavItem[] = allNavItems.map((item) =>
-  teacherNavHrefs.includes(item.href)
-    ? item
-    : {
-        ...item,
-        hiddenRoles: [...new Set([...(item.hiddenRoles ?? []), 'teacher' as AppRole])],
-        showRoles: [...new Set([...(item.showRoles ?? []), ...teacherOverrides])],
-      },
-);
+/** Navigation and route access use the same canonical permission keys. */
+export const navItems: NavItem[] = allNavItems;
 
 export const roleBadges: Record<AppRole, { label: string; className: string }> = {
   admin: { label: 'Administrator', className: 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800' },

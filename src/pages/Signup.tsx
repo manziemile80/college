@@ -69,7 +69,7 @@ export default function Signup() {
 
     setLoading(true);
 
-    const { error } = await signUp(email, password, fullName, accountType);
+    const { error } = await signUp(email, password, fullName);
 
     if (error) {
       toast.error('Signup failed', { description: error.message });

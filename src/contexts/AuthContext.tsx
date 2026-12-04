@@ -44,11 +44,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setSession(currentSession);
         setUser(currentSession?.user ?? null);
         if (currentSession?.user) {
+          setLoading(true);
           setTimeout(() => { void fetchUserData(currentSession.user.id); }, 0);
         } else {
           clearIdentity();
+          setLoading(false);
         }
-        setLoading(false);
       },
     );
 
@@ -90,17 +91,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setRoles(assigned);
       setRole(assigned[0] ?? null);
 
-      // Derive permissions from the user's roles locally. The optional DB RPC
-      // `current_user_permissions` is not deployed in every environment, so it
-      // is intentionally not called here.
-      setPermissions(permissionsForRoles(assigned));
+      // The database catalogue is authoritative. Local defaults are only a
+      // compatibility fallback for environments that have not deployed the RPC.
+      const { data: permissionData, error: permissionError } = await supabase.rpc('current_user_permissions');
+      setPermissions(
+        !permissionError && Array.isArray(permissionData)
+          ? permissionData
+          : permissionsForRoles(assigned),
+      );
     } catch (error) {
       console.error('Error fetching user data:', error);
-      setPermissions(permissionsForRoles(roles));
+      setRoles([]);
+      setRole(null);
+      setPermissions([]);
     } finally {
       setLoading(false);
     }
-  }, [roles]);
+  }, []);
 
   const refreshProfile = useCallback(async () => {
     if (user?.id) await fetchUserData(user.id);

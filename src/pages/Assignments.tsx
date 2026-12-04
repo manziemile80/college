@@ -272,7 +272,7 @@ export default function Assignments() {
               >
                 <Send /> {mine ? 'Update Work' : 'Submit Work'}
               </button>
-            ) : role === 'student' ? (
+            ) : roles.includes('student') ? (
               <span className="text-muted bd-fs-sm">{enrollmentMessage(a)}</span>
             ) : null}
           </div>

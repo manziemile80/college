@@ -178,7 +178,7 @@ export function applyBackendAnnual(
 }
 
 /** Format a possibly-NULL value for the UI/PDF: NULL becomes an empty string. */
-export function formatMark(value: number | null | undefined, decimals = 0): string {
+export function formatMark(value: number | string | null | undefined, decimals = 0): string {
   const n = nullableNumber(value);
   return n === null ? '' : n.toFixed(decimals);
 }

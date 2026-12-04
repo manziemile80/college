@@ -40,7 +40,7 @@ export function NotificationsMenu() {
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(30);
-    setNotifications((data as AppNotification[]) || []);
+    setNotifications(((data as unknown as AppNotification[]) || []));
     setLoading(false);
   }, [userId]);
 
@@ -61,7 +61,7 @@ export function NotificationsMenu() {
           filter: `user_id=eq.${userId}`,
         },
         (payload) => {
-          const row = payload.new as AppNotification;
+          const row = payload.new as unknown as AppNotification;
           setNotifications((current) =>
             current.some((n) => n.id === row.id) ? current : [row, ...current].slice(0, 30),
           );

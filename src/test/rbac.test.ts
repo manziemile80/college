@@ -15,10 +15,22 @@ describe('RBAC permission catalogue', () => {
     expect(hasAllPermissions(permissionsForRoles(['admin']), PERMISSIONS.slice(0, 10))).toBe(true);
   });
 
-  it('does not let teachers publish annual results or manage stock/users', () => {
+  it('does not let teachers perform DOS administrative or approval actions', () => {
     const teacher = permissionsForRoles(['teacher']);
     expect(hasPermission(teacher, 'marks.enter')).toBe(true);
+    expect(hasPermission(teacher, 'marks.submit')).toBe(true);
+    expect(hasPermission(teacher, 'marks.review')).toBe(false);
+    expect(hasPermission(teacher, 'marks.approve')).toBe(false);
+    expect(hasPermission(teacher, 'marks.reject')).toBe(false);
     expect(hasPermission(teacher, 'marks.publish')).toBe(false);
+    expect(hasPermission(teacher, 'results.publish')).toBe(false);
+    expect(hasPermission(teacher, 'academic.terms.manage')).toBe(false);
+    expect(hasPermission(teacher, 'academic.years.manage')).toBe(false);
+    expect(hasPermission(teacher, 'academic.promotion.manage')).toBe(false);
+    expect(hasPermission(teacher, 'classes.manage')).toBe(false);
+    expect(hasPermission(teacher, 'courses.manage')).toBe(false);
+    expect(hasPermission(teacher, 'teacher.assign')).toBe(false);
+    expect(hasPermission(teacher, 'academic.reports.approve')).toBe(false);
     expect(hasPermission(teacher, 'stock.manage')).toBe(false);
     expect(hasPermission(teacher, 'users.manage')).toBe(false);
     expect(hasPermission(teacher, 'certificates.approve')).toBe(false);
@@ -50,10 +62,21 @@ describe('RBAC permission catalogue', () => {
     expect(hasPermission(stock, 'students.view')).toBe(false);
   });
 
-  it('gives DOS result approval and DOD discipline authority only', () => {
+  it('gives DOS academic supervision/approval authority and DOD discipline authority only', () => {
     const dos = permissionsForRoles(['dos']);
     const dod = permissionsForRoles(['dod']);
+    expect(hasPermission(dos, 'marks.review')).toBe(true);
+    expect(hasPermission(dos, 'marks.approve')).toBe(true);
+    expect(hasPermission(dos, 'marks.reject')).toBe(true);
     expect(hasPermission(dos, 'marks.publish')).toBe(true);
+    expect(hasPermission(dos, 'results.publish')).toBe(true);
+    expect(hasPermission(dos, 'academic.terms.manage')).toBe(true);
+    expect(hasPermission(dos, 'academic.years.manage')).toBe(true);
+    expect(hasPermission(dos, 'academic.promotion.manage')).toBe(true);
+    expect(hasPermission(dos, 'classes.manage')).toBe(true);
+    expect(hasPermission(dos, 'courses.manage')).toBe(true);
+    expect(hasPermission(dos, 'teacher.assign')).toBe(true);
+    expect(hasPermission(dos, 'academic.reports.approve')).toBe(true);
     expect(hasPermission(dos, 'certificates.approve')).toBe(true);
     expect(hasPermission(dos, 'stock.manage')).toBe(false);
     expect(hasPermission(dod, 'discipline.manage')).toBe(true);
@@ -88,15 +111,17 @@ describe('permission-driven navigation', () => {
     expect(visible(['admin'])).toEqual(navItems.map((item) => item.href));
   });
 
-  it('hides admin and stock modules from teachers and students', () => {
+  it('hides admin/stock/DOS review modules from teachers and students', () => {
     const teacher = visible(['teacher']);
     const student = visible(['student']);
     expect(teacher).toContain('/marks');
+    expect(teacher).not.toContain('/marks-review');
     expect(teacher).not.toContain('/users');
     expect(teacher).not.toContain('/stock');
     expect(student).toContain('/certificates');
     expect(student).toContain('/assignments');
     expect(student).not.toContain('/marks');
+    expect(student).not.toContain('/marks-review');
     expect(student).not.toContain('/users');
     expect(student).not.toContain('/stock');
   });
@@ -112,10 +137,14 @@ describe('permission-driven navigation', () => {
     expect(stock).not.toContain('/marks');
   });
 
-  it('gives DOS reports and DOD discipline but not academic marks', () => {
-    expect(visible(['dos'])).toContain('/academic-reports');
+  it('gives DOS marks review/reports and DOD discipline but not teacher marks entry', () => {
+    const dos = visible(['dos']);
+    expect(dos).toContain('/academic-reports');
+    expect(dos).toContain('/marks-review');
+    expect(dos).not.toContain('/marks');
     expect(visible(['dod'])).toContain('/discipline');
     expect(visible(['dod'])).not.toContain('/academic-reports');
     expect(visible(['dod'])).not.toContain('/marks');
+    expect(visible(['dod'])).not.toContain('/marks-review');
   });
 });
